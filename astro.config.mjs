@@ -8,6 +8,11 @@ import { remarkOndine } from "ondine/remark";
 export default defineConfig({
 	site: "https://sanju.sh",
 	trailingSlash: "never",
+	redirects: {
+		"/instagram": "https://instagram.com/imspikeysanju",
+		"/x": "https://x.com/spikeysanju",
+		"/twitter": "https://x.com/spikeysanju",
+	},
 	vite: {
 		plugins: [tailwindcss()],
 		server: {

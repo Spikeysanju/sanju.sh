@@ -113,6 +113,11 @@ export const socialLinks = [
 		url: "https://www.linkedin.com/in/imsanju",
 		me: true,
 	},
+	{
+		label: "instagram",
+		url: "https://instagram.com/imspikeysanju",
+		me: true,
+	},
 ];
 
 /** public profiles used in schema.org sameAs */
