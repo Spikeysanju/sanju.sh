@@ -142,6 +142,22 @@ const structuredData =
 />
 {noindex && <meta name='robots' content='noindex, follow' />}
 
+<!-- Fonts: preload the two weights every page uses -->
+<link
+	rel='preload'
+	href='/fonts/uncut/woff2/UncutSans-Regular.woff2'
+	as='font'
+	type='font/woff2'
+	crossorigin
+/>
+<link
+	rel='preload'
+	href='/fonts/uncut/woff2/UncutSans-Medium.woff2'
+	as='font'
+	type='font/woff2'
+	crossorigin
+/>
+
 <!-- Favicons -->
 <link rel='apple-touch-icon' sizes='57x57' href='/apple-icon-57x57.png' />
 <link rel='apple-touch-icon' sizes='60x60' href='/apple-icon-60x60.png' />

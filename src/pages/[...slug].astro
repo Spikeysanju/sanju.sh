@@ -72,9 +72,8 @@ const relatedPosts = writing
 		: [];
 
 const heroImage = writing?.data.heroImage;
-const ogImage = writing
-	? writing.data.heroImage || `/og/writings/${slug}`
-	: `/og/thoughts/${slug}`;
+// always share the generated 1200x630 card; hero images stay in the page
+const ogImage = writing ? `/og/writings/${slug}` : `/og/thoughts/${slug}`;
 
 const breadcrumbs = writing
 	? [
