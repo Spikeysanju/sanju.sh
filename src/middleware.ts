@@ -116,6 +116,23 @@ function edgeCache(): Cache | null {
 		: null;
 }
 
+/**
+ * the html page a .md path mirrors, or null. accept-negotiated markdown is
+ * rewritten to the .md path, which runs this middleware again and gets the
+ * header there.
+ */
+function htmlCanonicalFor(
+	pathname: string,
+	liveSlugs: Set<string>,
+): string | null {
+	if (!pathname.endsWith(".md")) return null;
+
+	const htmlPath = pathname === "/index.md" ? "/" : pathname.slice(0, -3);
+	return markdownPathFor(htmlPath, liveSlugs) === pathname
+		? absoluteUrl(htmlPath)
+		: null;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
 	const slugs = await getLiveSlugs();
 	const pathRedirect = resolveLegacyPath(context.url.pathname, slugs);
@@ -163,8 +180,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			: cacheControlFor(context.url.pathname, contentType);
 
 	const isHtml = contentType?.includes("text/html") ?? false;
+	const isMarkdown = contentType?.includes("text/markdown") ?? false;
+	const markdownCanonical =
+		isMarkdown && response.status < 400
+			? htmlCanonicalFor(normalizedPath, slugs)
+			: null;
 	const needsHeaders =
 		Boolean(cacheControl) ||
+		Boolean(markdownCanonical) ||
 		Boolean(mdAlternate) ||
 		(isHtml && response.status < 400);
 
@@ -181,6 +204,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		if (!existingVary?.toLowerCase().includes("accept")) {
 			headers.set("Vary", existingVary ? `${existingVary}, Accept` : "Accept");
 		}
+	}
+
+	if (markdownCanonical && !headers.get("Link")?.includes('rel="canonical"')) {
+		// markdown copies point search engines back at the html page
+		headers.append("Link", `<${markdownCanonical}>; rel="canonical"`);
 	}
 
 	if (isHtml && response.status < 400) {
