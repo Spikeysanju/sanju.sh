@@ -15,6 +15,10 @@ export default defineConfig({
 	},
 	vite: {
 		plugins: [tailwindcss()],
+		define: {
+			// busts the edge cache in src/middleware.ts on every deploy
+			"import.meta.env.BUILD_ID": JSON.stringify(Date.now().toString(36)),
+		},
 		server: {
 			allowedHosts: ["frederick-east-surfing-beam.trycloudflare.com"],
 		},
