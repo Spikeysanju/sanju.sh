@@ -7,79 +7,79 @@ readingTime: 3
 
 import { DecisionToggle, FlipCards, DecisionForm, AgentSimulation, CommitCompare, Sidenote } from "@components/interactive";
 
-There's a lot of noise right now about **"decision traces"** and **"context graphs."** Fancy words for a simple problem we've been ignoring for years.
+there's a lot of noise right now about **"decision traces"** and **"context graphs."** fancy words for a simple problem we've ignored for years.
 
-We don't need new infrastructure. We've just been lazy.
+we don't need new infrastructure. we've just been lazy.
 
 <DecisionToggle />
 
-## The problem is embarrassingly simple
+## the problem is embarrassingly simple
 
-Every tool we use captures what happened. Activity logs, audit trails, version history. We're swimming in **"what"** data.
+every tool we use captures what happened. activity logs, audit trails, version history. we're drowning in **"what"**.
 
-But ask **"why the hell did we do that?"** six months later and everyone's scrambling through Slack threads, pinging people who've left the company, reconstructing context from memory.
+but ask **"why the hell did we do that?"** six months later and everyone's digging through slack threads, pinging people who left the company, and rebuilding context from memory.
 
-The data was there. At the moment of decision, someone knew:
-- Why this approach won
-- What other options got shot down
-- Who said yes
-- What past decision made this okay
+the info was there. at the moment of the decision someone knew
 
-We just didn't save it. Not because we couldn't. Because no one asked us to.
+- why this approach won
+- what other options got shot down
+- who said yes
+- which past decision made it okay
 
-## We already solved this for code
+we just didn't save it. not because we couldn't. because nobody asked us to.
 
-Engineers figured this out 20 years ago.
+## we already solved this for code
 
-Git commit + PR description + linked issue = decision trace for code<Sidenote id="1">this is why good commit messages matter. `fix bug` tells you nothing. `fix: skip retry on 401 because upstream returns stale tokens` tells you everything.</Sidenote>.
+engineers figured this out 20 years ago.
+
+git commit + pr description + linked issue = a decision trace for code<Sidenote id="1">this is why good commit messages matter. `fix bug` tells you nothing. `fix: skip retry on 401 because upstream returns stale tokens` tells you everything.</Sidenote>.
 
 <CommitCompare />
 
-Engineers who've been burned treat commit messages like documentation. Not because anyone forces them to. Because they've asked **"wait, why did we write it this way?"** one too many times.
+engineers who've been burned treat commit messages like docs. nobody forces them. they've just asked **"wait, why did we write it this way?"** one too many times.
 
-The code doesn't change. The context around it does.
+the code doesn't change. the context around it does.
 
-## Now apply that thinking everywhere else
+## now do the same everywhere else
 
 <FlipCards />
 
-Same pattern. Just applied beyond code.
+same pattern. just outside of code.
 
-## So why hasn't this happened?
+## so why hasn't this happened?
 
-Two reasons.
+two reasons.
 
-Friction. In the moment, no one wants to fill out a **"reason"** field. They're busy. They'll do it later<Sidenote id="2">this is the same reason people skip writing tests. the cost feels high now, the payoff feels far away. until it isn't.</Sidenote>. They never do.
+friction. in the moment nobody wants to fill in a **"reason"** field. they're busy. they'll do it later<Sidenote id="2">same reason people skip writing tests. the cost feels high now and the payoff feels far away. until it isn't.</Sidenote>. they never do.
 
-Incentives. Activity logs are easy to build. Check a compliance box, ship it. Decision traces take effort. You actually have to think.
+incentives. activity logs are easy to build. tick the compliance box and ship it. decision traces take effort. you actually have to think.
 
-## What changes now
+## what changes now
 
-AI agents fix both problems.
+ai agents fix both.
 
 <AgentSimulation />
 
-**No more friction.** The agent is already doing the work. It pulled data from 5 places, weighed options, got approval. Writing down why? That's just one more line. Zero extra effort.
+**no more friction.** the agent is already doing the work. it pulled data from 5 places, weighed the options, got approval. writing down why is one more line. zero extra effort.
 
-**Incentives finally align.** AI agents need past decisions to get smarter<Sidenote id="3">this is basically reinforcement learning from human decisions. every "why" you capture becomes a training signal for better future choices.</Sidenote>. If you never saved why exceptions were made, the agent can't learn when to make them. Bad data in, bad decisions out.
+**the incentives finally line up.** agents need past decisions to get smarter<Sidenote id="3">this is basically learning from human decisions. every "why" you capture becomes a signal for better choices later.</Sidenote>. if you never saved why an exception was made, the agent can't learn when to make one. bad data in, bad decisions out.
 
-If you're building AI agents, you have a choice. Capture the why from day one, or end up with another pile of useless logs.
+if you're building agents, you get to pick. capture the why from day one, or end up with another pile of useless logs.
 
-## The moat isn't the graph. It's the discipline.
+## the moat isn't the graph. it's the habit.
 
-You don't need fancy infrastructure to start. Just capture three things with every action:
-- What happened
-- Why
-- Who approved
+you don't need fancy infrastructure to start. just save three things with every action
+
+- what happened
+- why
+- who approved it
 
 <DecisionForm />
 
-A text field works. A simple schema works. The value isn't in the architecture. It's in having the data at all.
+a text field works. a simple schema works. the value isn't in the architecture. it's in having the data at all.
 
-Six months from now, when someone asks **"why did we decide this?"**, you'll either have an answer or you won't.
+six months from now someone will ask **"why did we decide this?"** and you'll either have an answer or you won't.
 
-> Just give a shit about capturing the why.
+> just give a shit about capturing the why.
 >
-> That's it. That's the whole thing.about capturing the why."
-  subtitle="That's it. That's the whole thing."
-/>
+> that's it. that's the whole thing.
