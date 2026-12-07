@@ -1,4 +1,4 @@
-export const SITE_TITLE = "Sanju's Space";
+export const SITE_TITLE = "Sanju Sivalingam";
 export const SITE_DESCRIPTION =
 	"sanju sivalingam — designer and founder of thisux. writing on product, design, and building software that works.";
 export const SITE_URL = "https://sanju.sh";

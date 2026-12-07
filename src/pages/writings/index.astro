@@ -12,6 +12,7 @@ const writings = (await getCollection("writing")).sort(
 	title='writings'
 	description='essays by sanju sivalingam on product, design, engineering, and building software that works.'
 	section='writings'>
+	<h1 class='sr-only'>Writing</h1>
 	<div class='mx-auto grid w-full max-w-[806px]'>
 		{writings.map((writing) => (
 			<a

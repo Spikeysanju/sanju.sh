@@ -20,8 +20,8 @@ const rand = () => {
 };
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 const px = (max: number) => `${Math.round(rand() * max)}px`;
-const crease = (angle: number) => {
-	const at = 35 + rand() * 30;
+const crease = (angle: number, spread = 30) => {
+	const at = 50 - spread / 2 + rand() * spread;
 	const dark = (rand() * 0.03 + 0.02).toFixed(3);
 	const light = (rand() * 0.06 + 0.03).toFixed(3);
 	return `linear-gradient(${angle}deg, transparent ${
@@ -31,21 +31,62 @@ const crease = (angle: number) => {
 	}%, transparent ${at + 3}%)`;
 };
 
-// 0 vertical fold, 1 horizontal, 2 both, 3 slanted, 4 flat
-const kind = Math.floor(rand() * 5);
-const folds = [
-	[crease(90)],
-	[crease(0)],
-	[crease(90), crease(0)],
-	[crease(80 + rand() * 20)],
-	[],
-][kind];
+// every poster gets its own paper treatment, picked by position so no two
+// neighbours match. the creases themselves still come from the seed.
+const treatments = [
+	"crumpled",
+	"half",
+	"letter",
+	"dogear",
+	"pleated",
+	"quarter",
+	"crinkled",
+	"diagonal",
+	"curl",
+] as const;
+const treatment = treatments[(seed - 1) % treatments.length];
+
+const pleats = (n: number) =>
+	Array.from({ length: n - 1 }, (_, i) => {
+		const at = ((i + 1) / n) * 100;
+		const flip = i % 2 === 0;
+		return `linear-gradient(90deg, transparent ${at - 7}%, rgba(${
+			flip ? "0,0,0,.09" : "255,255,255,.12"
+		}) ${at}%, transparent ${at + 7}%)`;
+	});
+
+const folds: string[] = {
+	crumpled: Array.from({ length: 9 }, () => crease(rand() * 180, 90)),
+	half: [crease(90)],
+	letter: [
+		"linear-gradient(0deg, transparent 30.5%, rgba(0,0,0,.05) 33.2%, rgba(255,255,255,.08) 33.6%, transparent 36.5%)",
+		"linear-gradient(0deg, transparent 63.5%, rgba(0,0,0,.05) 66.4%, rgba(255,255,255,.08) 66.8%, transparent 69.5%)",
+	],
+	dogear: [],
+	pleated: pleats(5),
+	quarter: [crease(90), crease(0)],
+	crinkled: [crease(20 + rand() * 20), crease(110 + rand() * 30)],
+	diagonal: [crease(45 + rand() * 10)],
+	curl: [
+		"linear-gradient(135deg, transparent 72%, rgba(255,255,255,.18) 80%, rgba(0,0,0,.12) 92%, rgba(0,0,0,.22) 100%)",
+	],
+}[treatment];
+
+// crushed paper relief: noise lit from the top left
+const relief = (freq: number, depth: number) =>
+	`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='400'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='4' seed='${seed}'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='${depth}'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E") 0 0 / 100% 100%`;
+const texture =
+	treatment === "crumpled"
+		? relief(0.012, 5)
+		: treatment === "crinkled"
+			? relief(0.045, 2.5)
+			: "none";
 
 const paper = {
 	background: bg,
 	color: fg,
-	"--fold": folds[0] ?? "none",
-	"--fold2": folds[1] ?? "none",
+	"--folds": folds.length ? folds.join(", ") : "none",
+	"--relief": texture,
 	"--lx": pct(rand() * 0.9),
 	"--ly": pct(rand() * 0.5),
 	"--la": (0.1 + rand() * 0.2).toFixed(2),
@@ -67,13 +108,15 @@ const paper = {
 ---
 
 <a class='group block' href={url} target='_blank' rel='noopener'>
-	<div class='paper' style={paper}>
+	<div class='paper' data-paper={treatment} style={paper}>
+		<i class='relief' aria-hidden='true'></i>
+		{treatment === 'dogear' && <i class='ear' aria-hidden='true'></i>}
 		<h2>{poster}</h2>
 		<p>{outcome}</p>
 	</div>
-	<div class='mt-5 flex justify-between'>
-		<span>{name}</span>
-		<span class='dim group-hover:text-(--color-text)'>Visit<span class='ml-3.5'>↗</span></span>
+	<div class='mt-3 flex justify-between gap-2 sm:mt-5'>
+		<span class='truncate'>{name}</span>
+		<span class='dim shrink-0 group-hover:text-(--color-text)'><span class='max-sm:hidden'>Visit</span><span class='sm:ml-3.5' aria-hidden='true'>↗</span></span>
 	</div>
 </a>
 
@@ -85,6 +128,8 @@ const paper = {
 		display: grid;
 		align-content: space-between;
 		aspect-ratio: 248 / 303;
+		/* sizes scale with the card so two fit side by side on phones */
+		container-type: inline-size;
 		padding: 22px;
 		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
@@ -122,8 +167,7 @@ const paper = {
 	/* folds, light, shade and a faint blotch */
 	.paper::after {
 		background:
-			var(--fold),
-			var(--fold2),
+			var(--folds),
 			radial-gradient(var(--lw) var(--lh) at var(--lx) var(--ly), rgba(255, 255, 255, var(--la)), transparent 55%),
 			radial-gradient(130% 100% at var(--sx) var(--sy), rgba(0, 0, 0, var(--sa)), transparent 60%),
 			radial-gradient(40% 30% at var(--bx) var(--by), rgba(0, 0, 0, var(--ba)), transparent 70%);
@@ -132,8 +176,47 @@ const paper = {
 			inset 0 0 22px rgba(0, 0, 0, 0.06);
 	}
 
+	/* crushed paper relief, only drawn on crumpled and crinkled posters */
+	.paper[data-paper="crumpled"] > .relief {
+		mix-blend-mode: soft-light;
+		opacity: 0.9;
+	}
+
+	.paper > .relief {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: var(--relief);
+		mix-blend-mode: overlay;
+		opacity: 0.55;
+		pointer-events: none;
+	}
+
+	/* folded top right corner */
+	.paper[data-paper="dogear"] {
+		--ear: 40px;
+		clip-path: polygon(0 0, calc(100% - var(--ear)) 0, 100% var(--ear), 100% 100%, 0 100%);
+	}
+
+	.paper > .ear {
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 3;
+		width: var(--ear);
+		height: var(--ear);
+		background: linear-gradient(225deg, transparent 50%, rgba(255, 255, 255, 0.35) 50%, rgba(0, 0, 0, 0.12) 100%);
+		filter: drop-shadow(-2px 3px 3px rgba(0, 0, 0, 0.18));
+	}
+
+	/* lifted bottom right corner */
+	.paper[data-paper="curl"] {
+		border-bottom-right-radius: 14% 6%;
+	}
+
 	h2 {
 		font-size: 46px;
+		font-size: min(46px, 18.5cqi);
 		line-height: 0.95;
 		letter-spacing: -0.04em;
 		font-weight: 500;
@@ -145,6 +228,17 @@ const paper = {
 		font-size: 13px;
 		opacity: 0.75;
 		white-space: nowrap;
+	}
+
+	@media (max-width: 639px) {
+		.paper {
+			padding: 14px;
+		}
+
+		p {
+			font-size: 12px;
+			white-space: normal;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
