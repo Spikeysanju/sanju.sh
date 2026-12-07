@@ -12,7 +12,7 @@ const thoughts = (await getCollection("thought")).sort(
 	title='thoughts'
 	description='short notes from sanju sivalingam on ai, design, product, tools, and building.'
 	section='thoughts'>
-	<div class='grid max-w-[600px] gap-7 pt-1'>
+	<div class='mx-auto grid w-full max-w-[600px] gap-7 pt-1'>
 		{thoughts.map((thought, i) => (
 			<ThoughtsItem
 				category={thought.data.category}
