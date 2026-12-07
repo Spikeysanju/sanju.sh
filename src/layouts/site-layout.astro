@@ -41,8 +41,8 @@ const isHome = !section;
 					<span class='dim'>Chennai, India<span class='mx-[.45em]'>·</span><Clock /></span>
 				</p>
 				<p class='text-right'>
-					<a href={`mailto:${AUTHOR_EMAIL}`}>Say hi</a><br />
-					<a class='dim' href='https://cal.com/imsanju/15min' target='_blank' rel='noopener'>Calendar</a>
+					<a class='link' href={`mailto:${AUTHOR_EMAIL}`}>Say hi</a><br />
+					<a class='link dim' href='https://cal.com/imsanju/15min' target='_blank' rel='noopener'>Calendar</a>
 				</p>
 			</header>
 
@@ -52,13 +52,13 @@ const isHome = !section;
 				<p class:list={[!isHome && 'max-lg:hidden']}>
 					So far, so good.<br />
 					{companies.map(({ name, url }, i) => (
-						<>{i > 0 && <span class='dim'>{i === companies.length - 1 ? ' & ' : ', '}</span>}<a class='dim' href={url} target='_blank' rel='noopener'>{name}</a></>
+						<>{i > 0 && <span class='dim'>{i === companies.length - 1 ? ' & ' : ', '}</span>}<a class='link dim' href={url} target='_blank' rel='noopener'>{name}</a></>
 					))}
 				</p>
 				<p>
 					<span class:list={[!isHome && 'max-lg:hidden']}>I also write.<br /></span>
 					{sections.map(({ id, label }, i) => (
-						<>{i > 0 && <><br class='max-lg:hidden' /><span class='dim mx-[.45em] lg:hidden'>·</span></>}<a class='dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
+						<>{i > 0 && <><br class='max-lg:hidden' /><span class='dim mx-[.45em] lg:hidden'>·</span></>}<a class='link dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
 					))}
 				</p>
 			</div>
@@ -66,7 +66,7 @@ const isHome = !section;
 			<p class='order-4 lg:mt-auto lg:pt-16'>
 				Elsewhere.
 				{elsewhere.map((link) => (
-					<><br /><a class='dim' href={link.url} target='_blank' rel='me noopener'>{link.name}</a></>
+					<><br /><a class='link dim' href={link.url} target='_blank' rel='me noopener'>{link.name}</a></>
 				))}
 			</p>
 		</aside>
@@ -119,5 +119,26 @@ const isHome = !section;
 	.site a.dim:hover,
 	.site a[aria-current] {
 		color: var(--color-text);
+	}
+
+	/* sidebar links sit in prose, so they need more than colour to read as links.
+	   a darker grey than the plain notes, plus a thin pencil underline that
+	   also shows on phones where there is no hover */
+	.site a.link.dim {
+		color: var(--color-text-secondary);
+	}
+
+	.site a.link {
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.24em;
+		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+		transition: color 0.2s, text-decoration-color 0.2s;
+	}
+
+	.site a.link:hover,
+	.site a.link[aria-current] {
+		color: var(--color-text);
+		text-decoration-color: currentColor;
 	}
 </style>
