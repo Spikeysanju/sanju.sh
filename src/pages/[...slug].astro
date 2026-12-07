@@ -1,9 +1,12 @@
 ---
 import { getCollection, render } from "astro:content";
-import { ScrollProgress } from "@components/misc";
 import PostLayout from "@layouts/post-layout.astro";
-import ThoughtsLayout from "@layouts/thoughts-layout.astro";
-import { getReadingTime, getWordCount } from "@utils/index";
+import {
+	getCategoryColor,
+	getCategoryLabel,
+	getReadingTime,
+	getWordCount,
+} from "@utils/index";
 
 const { slug } = Astro.params;
 
@@ -23,34 +26,6 @@ const body = post.body ?? "";
 const readingTime = getReadingTime(body);
 const wordCount = getWordCount(body);
 
-function relatedThoughts(currentId: string, category: string, limit = 3) {
-	const sameCategory = thoughts
-		.filter(
-			(entry) => entry.id !== currentId && entry.data.category === category,
-		)
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-	const others = thoughts
-		.filter(
-			(entry) =>
-				entry.id !== currentId &&
-				entry.data.category !== category &&
-				!sameCategory.some((picked) => picked.id === entry.id),
-		)
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-	return [...sameCategory, ...others].slice(0, limit).map((entry) => ({
-		title: entry.data.title,
-		description: entry.data.description,
-		slug: entry.id,
-		sectionLabel: entry.data.category,
-	}));
-}
-
-const relatedPosts = thought
-	? relatedThoughts(thought.id, thought.data.category)
-	: [];
-
 // the next older post in the same list
 const newestFirst = (writing ? writings : thoughts).toSorted(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -58,49 +33,33 @@ const newestFirst = (writing ? writings : thoughts).toSorted(
 const older = newestFirst[newestFirst.findIndex((e) => e.id === post.id) + 1];
 const next = older && { title: older.data.title, slug: older.id };
 
+const section = writing ? "writings" : "thoughts";
 // always share the generated 1200x630 card; hero images stay in the page
-const ogImage = writing ? `/og/writings/${slug}` : `/og/thoughts/${slug}`;
-
-const breadcrumbs = writing
-	? [
-			{ name: "home", url: "/" },
-			{ name: "writings", url: "/writings" },
-			{ name: writing.data.title, url: `/${writing.id}` },
-		]
-	: thought
-		? [
-				{ name: "home", url: "/" },
-				{ name: "thoughts", url: "/thoughts" },
-				{ name: thought.data.title, url: `/${thought.id}` },
-			]
-		: [];
+const ogImage = `/og/${section}/${slug}`;
+const breadcrumbs = [
+	{ name: "home", url: "/" },
+	{ name: section, url: `/${section}` },
+	{ name: post.data.title, url: `/${post.id}` },
+];
 ---
 
-{writing ? (
-	<PostLayout
-		{...writing.data}
-		section='writings'
-		image={ogImage}
-		readingTime={readingTime}
-		wordCount={wordCount}
-		breadcrumbs={breadcrumbs}
-		next={next}
-	>
-		{writing.data.heroImage && (
-			<img src={writing.data.heroImage} alt={writing.data.title} width='1200' height='630' fetchpriority='high' decoding='async' />
-		)}
-		<Content />
-	</PostLayout>
-) : thought ? (
-	<ThoughtsLayout
-		{...thought.data}
-		ogImage={ogImage}
-		readingTime={readingTime}
-		wordCount={wordCount}
-		relatedPosts={relatedPosts}
-		breadcrumbs={breadcrumbs}
-	>
-		<Content />
-		<ScrollProgress />
-	</ThoughtsLayout>
-) : null}
+<PostLayout
+	{...post.data}
+	section={section}
+	image={ogImage}
+	readingTime={readingTime}
+	wordCount={wordCount}
+	breadcrumbs={breadcrumbs}
+	next={next}>
+	{thought && (
+		<span
+			slot='kicker'
+			class:list={['mb-[18px] inline-block px-2.5 py-0.5 text-sm text-[#1a1a1a]', getCategoryColor(thought.data.category)]}>
+			Sanju on {getCategoryLabel(thought.data.category)}
+		</span>
+	)}
+	{writing?.data.heroImage && (
+		<img src={writing.data.heroImage} alt={writing.data.title} width='1200' height='630' fetchpriority='high' decoding='async' />
+	)}
+	<Content />
+</PostLayout>

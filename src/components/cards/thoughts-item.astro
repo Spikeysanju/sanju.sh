@@ -1,31 +1,46 @@
 ---
-import FormattedDate from '@components/misc/formatted-date.astro';
-import { clsx, getCategoryColor } from '@utils/index';
+import FormattedDate from "@components/misc/formatted-date.astro";
+import { getCategoryColor, getCategoryLabel } from "@utils/index";
 
-const { category, content, pubDate, index, slug } = Astro.props;
+interface Props {
+	category: string;
+	content: string;
+	pubDate: Date;
+	slug: string;
+	index: number;
+}
 
-
+const { category, content, pubDate, slug, index } = Astro.props;
+// each note sits at its own slight tilt and straightens on hover
+const tilt = [-1, 0.8, -0.6, 0.6, -0.8][index % 5];
 ---
 
-<a href={`/${slug}`}>
-	<article
-		id={category}
-		class={clsx(
-			'flex flex-col w-full items-center justify-between gap-3 p-6 relative transition-all duration-75 ease-in-out',
-			getCategoryColor(category), // set the background color based on category
-			index % 2 === 0 ? 'rotate-1 hover:rotate-0' : '-rotate-1 hover:-rotate-0' // rotate the card
-		)}>
-		<span class='absolute top-3 right-3 text-4xl md:text-5xl text-gray-700'>"</span>
-		<h5 class='text-gray-900 dark:text-gray-900 w-full font-medium text-md'>
-			Sanju on{' '}
-			<span class='underline decoration-wavy'>{category}</span>
-		</h5>
-		<h1
-			class='text-black dark:text-black font-medium w-full text-xl md:text-2xl indent-9 text-pretty'>
-			{content}
-		</h1>
-		<p class='text-black w-full text-end font-medium text-sm'>
-			<FormattedDate date={pubDate} />
-		</p>
-	</article>
+<a
+	href={`/${slug}`}
+	class:list={['note relative block px-[26px] pt-[22px] pb-[26px] text-[#1a1a1a]', getCategoryColor(category)]}
+	style={`--tilt: ${tilt}deg`}>
+	<small class='mb-2.5 block text-sm text-black/50'>Sanju on {getCategoryLabel(category)}</small>
+	<span class='absolute top-3.5 right-[22px] text-5xl leading-none font-medium text-black/30' aria-hidden='true'>“</span>
+	<p class='text-[19px] leading-normal tracking-[-0.01em]'>{content}</p>
+	<span class='mt-3.5 block text-sm text-black/50'><FormattedDate date={pubDate.toString()} /></span>
 </a>
+
+<style>
+	.note {
+		transform: rotate(var(--tilt));
+		transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+		will-change: transform;
+		backface-visibility: hidden;
+	}
+
+	.note:hover,
+	.note:focus-visible {
+		transform: rotate(0deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.note {
+			transition: none;
+		}
+	}
+</style>

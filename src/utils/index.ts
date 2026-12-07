@@ -72,3 +72,12 @@ export function getReadingTime(text: string) {
 }
 
 export * from "./seo";
+
+// "ai" → "AI", "opensource" → "Open source", "design" → "Design"
+export function getCategoryLabel(category: string): string {
+	const labels: Record<string, string> = {
+		ai: "AI",
+		opensource: "Open source",
+	};
+	return labels[category] ?? category[0].toUpperCase() + category.slice(1);
+}
