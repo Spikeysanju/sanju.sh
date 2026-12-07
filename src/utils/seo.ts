@@ -10,6 +10,14 @@ import {
 	WEBSITE_ID,
 	sameAs,
 } from "@data/index";
+import {
+	AUTHOR_ALIASES,
+	AUTHOR_FAMILY_NAME,
+	AUTHOR_GIVEN_NAME,
+	AUTHOR_SUMMARY,
+	knowsAbout,
+	organizations,
+} from "@data/profile";
 
 export type BreadcrumbItem = {
 	name: string;
@@ -39,21 +47,33 @@ export function absoluteAssetUrl(path: string, base?: string | URL): string {
 	return new URL(path.startsWith("/") ? path : `/${path}`, origin).toString();
 }
 
+function organizationJsonLd(org: (typeof organizations)[number]) {
+	return {
+		"@type": "Organization",
+		"@id": `${org.url}/#organization`,
+		name: org.name,
+		url: org.url,
+		description: org.description,
+	};
+}
+
 export function personJsonLd(imageOrigin?: string | URL) {
 	return {
 		"@type": "Person",
 		"@id": PERSON_ID,
 		name: AUTHOR_NAME,
+		givenName: AUTHOR_GIVEN_NAME,
+		familyName: AUTHOR_FAMILY_NAME,
+		alternateName: AUTHOR_ALIASES,
+		description: AUTHOR_SUMMARY,
 		url: `${SITE_URL}/`,
+		mainEntityOfPage: `${SITE_URL}/me`,
 		image: absoluteAssetUrl(AUTHOR_IMAGE, imageOrigin),
 		jobTitle: AUTHOR_JOB_TITLE,
-		email: AUTHOR_EMAIL,
+		email: `mailto:${AUTHOR_EMAIL}`,
 		sameAs,
-		worksFor: {
-			"@type": "Organization",
-			name: "ThisUX",
-			url: "https://thisux.com",
-		},
+		knowsAbout,
+		worksFor: organizations.map(organizationJsonLd),
 	};
 }
 

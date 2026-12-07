@@ -2,19 +2,22 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import {
 	AUTHOR_EMAIL,
 	AUTHOR_NAME,
-	SITE_DESCRIPTION,
-	SITE_TITLE,
 	SITE_URL,
 	products,
 	socialLinks,
 } from "@data/index";
+import {
+	AUTHOR_ALIASES,
+	AUTHOR_SUMMARY,
+	CAL_URL,
+	organizations,
+	quickFacts,
+} from "@data/profile";
 import { absoluteUrl } from "./seo";
 
 export type WritingEntry = CollectionEntry<"writing">;
 export type ThoughtEntry = CollectionEntry<"thought">;
 export type PostEntry = WritingEntry | ThoughtEntry;
-
-const CAL_URL = "https://cal.com/imsanju/15min";
 
 function formatIsoDate(date: Date): string {
 	return date.toISOString().slice(0, 10);
@@ -123,27 +126,71 @@ export async function getSortedContent(): Promise<{
 	return { writings, thoughts };
 }
 
+function postUrl(entry: PostEntry): string {
+	return absoluteUrl(`/${entry.id}`);
+}
+
+function postLink(entry: PostEntry): string {
+	return `- [${entry.data.title}](${postUrl(entry)}.md): ${
+		entry.data.description
+	}`;
+}
+
+const organizationLines = organizations.map(
+	(org) => `- ${org.role}, [${org.name}](${org.url}): ${org.description}`,
+);
+
+const projectLines = products.map(
+	(p) => `- [${p.name}](${p.url}): ${capitalize(p.tagline)}`,
+);
+
+const socialLines = socialLinks
+	.filter((s) => s.me)
+	.map((s) => `- [${s.name}](${s.url})`);
+
+function capitalize(text: string): string {
+	return (text.charAt(0).toUpperCase() + text.slice(1)).replace(
+		/\bai\b/gi,
+		"AI",
+	);
+}
+
+function quickFactsSection(): string[] {
+	return [
+		"## Quick facts",
+		"",
+		...quickFacts.flatMap((fact) => [`### ${fact.q}`, "", fact.a, ""]),
+	];
+}
+
+function contactLines(): string[] {
+	return [
+		`- Email: [${AUTHOR_EMAIL}](mailto:${AUTHOR_EMAIL})`,
+		`- Book a call: ${CAL_URL}`,
+		...socialLines,
+	];
+}
+
 export function formatPostMarkdown(
 	entry: PostEntry,
 	kind: "writing" | "thought",
 ): string {
-	const url = absoluteUrl(`/${entry.id}`);
-	const mdUrl = `${url}.md`;
+	const url = postUrl(entry);
 	const typeLine =
 		kind === "thought" && "category" in entry.data
-			? `thought (${entry.data.category})`
-			: "writing";
+			? `Thought (${entry.data.category})`
+			: "Writing";
 
 	const metaLines = [
-		`- url: ${url}`,
-		`- markdown: ${mdUrl}`,
-		`- author: ${AUTHOR_NAME}`,
-		`- type: ${typeLine}`,
-		`- published: ${formatIsoDate(entry.data.pubDate)}`,
+		`- URL: ${url}`,
+		`- Markdown: ${url}.md`,
+		`- Author: [${AUTHOR_NAME}](${absoluteUrl("/me")}.md)`,
+		`- Type: ${typeLine}`,
+		`- Published: ${formatIsoDate(entry.data.pubDate)}`,
 	];
 
 	if (entry.data.updatedDate) {
-		metaLines.push(`- updated: ${formatIsoDate(entry.data.updatedDate)}`);
+		metaLines.push(`- Updated: ${formatIsoDate(entry.data.updatedDate)}`);
 	}
 
 	const cleanedBody = cleanMdxForLlm(entry.body ?? "");
@@ -159,24 +206,28 @@ export function formatPostMarkdown(
 		"",
 		cleanedBody,
 		"",
+		"---",
+		"",
+		`Written by [${AUTHOR_NAME}](${absoluteUrl(
+			"/me",
+		)}). More at ${SITE_URL}/llms.txt`,
+		"",
 	].join("\n");
 }
 
 export function formatMeMarkdown(): string {
 	const currentProjects = products.filter((p) => p.name !== "ThisUX");
-	const projectLines = products.map(
-		(p) => `- [${p.name}](${p.url}): ${p.tagline}`,
-	);
-	const socialLines = socialLinks.map((s) => `- [${s.label}](${s.url})`);
 
 	return [
 		`# About ${AUTHOR_NAME}`,
 		"",
-		"> I'm Sanju, a designer and founder. I run ThisUX and build products that actually work.",
+		`> ${AUTHOR_SUMMARY}`,
 		"",
-		`- URL: ${absoluteUrl("/me")}`,
-		`- Email: ${AUTHOR_EMAIL}`,
-		`- Grab a call: ${CAL_URL}`,
+		`- Name: ${AUTHOR_NAME}`,
+		`- Also known as: ${AUTHOR_ALIASES.join(", ")}`,
+		"- Role: Designer, engineer and founder",
+		`- Website: ${SITE_URL}/`,
+		`- About page: ${absoluteUrl("/me")}`,
 		"",
 		"## Bio",
 		"",
@@ -196,14 +247,18 @@ export function formatMeMarkdown(): string {
 			.map((p) => `[${p.name}](${p.url})`)
 			.join(", ")}. And I'm always tinkering with something new.`,
 		"",
+		"## Work",
+		"",
+		...organizationLines,
+		"",
 		"## Projects",
 		"",
 		...projectLines,
 		"",
+		...quickFactsSection(),
 		"## Say hi",
 		"",
-		`- [Grab a call](${CAL_URL})`,
-		...socialLines,
+		...contactLines(),
 		"",
 	].join("\n");
 }
@@ -212,18 +267,21 @@ export function formatCollectionIndexMarkdown(
 	kind: "writings" | "thoughts",
 	entries: PostEntry[],
 ): string {
-	const title = kind === "writings" ? "writings" : "thoughts";
+	const title =
+		kind === "writings"
+			? `Writings by ${AUTHOR_NAME}`
+			: `Thoughts by ${AUTHOR_NAME}`;
 	const description =
 		kind === "writings"
-			? "long-form essays on product, design, ai agents, and building software."
-			: "short-form notes and observations on design, ai, engineering, and craft.";
+			? "Long-form essays on product, design, AI agents and building software that works."
+			: "Short notes on design, AI, engineering and craft.";
 
 	const lines = entries.map((entry) => {
 		const date = formatIsoDate(entry.data.pubDate);
-		const category =
-			"category" in entry.data ? ` · ${entry.data.category}` : "";
-		const mdUrl = `${absoluteUrl(`/${entry.id}`)}.md`;
-		return `- [${entry.data.title}](${mdUrl}) (${date}${category}): ${entry.data.description}`;
+		const category = "category" in entry.data ? `, ${entry.data.category}` : "";
+		return `- [${entry.data.title}](${postUrl(
+			entry,
+		)}.md) (${date}${category}): ${entry.data.description}`;
 	});
 
 	return [
@@ -231,8 +289,9 @@ export function formatCollectionIndexMarkdown(
 		"",
 		`> ${description}`,
 		"",
-		`- url: ${absoluteUrl(`/${kind}`)}`,
-		`- llms index: ${SITE_URL}/llms.txt`,
+		`- URL: ${absoluteUrl(`/${kind}`)}`,
+		`- Author: [${AUTHOR_NAME}](${absoluteUrl("/me")}.md)`,
+		`- Index for LLMs: ${SITE_URL}/llms.txt`,
 		"",
 		...lines,
 		"",
@@ -243,54 +302,38 @@ export function formatHomeMarkdown(
 	writings: WritingEntry[],
 	thoughts: ThoughtEntry[],
 ): string {
-	const projectLines = products.map(
-		(p) => `- [${p.name}](${p.url}): ${p.tagline}`,
-	);
-	const recentWritings = writings
-		.slice(0, 5)
-		.map(
-			(w) =>
-				`- [${w.data.title}](${absoluteUrl(`/${w.id}`)}.md): ${
-					w.data.description
-				}`,
-		);
-	const recentThoughts = thoughts
-		.slice(0, 5)
-		.map(
-			(t) =>
-				`- [${t.data.title}](${absoluteUrl(`/${t.id}`)}.md): ${
-					t.data.description
-				}`,
-		);
-
 	return [
-		`# ${SITE_TITLE.toLowerCase()}`,
+		`# ${AUTHOR_NAME}`,
 		"",
-		`> ${SITE_DESCRIPTION}`,
+		`> ${AUTHOR_SUMMARY}`,
 		"",
-		"I run [ThisUX](https://thisux.com), a design-led product studio. We make things that work. I team up with founders and business owners to build MVPs, full products, or fix broken experiences — design to code.",
+		"I run [ThisUX](https://thisux.com), a design-led product studio. I team up with founders and business owners to build MVPs, full products, or fix broken experiences. Design to code.",
 		"",
-		`- website: ${SITE_URL}/`,
-		`- about: ${absoluteUrl("/me")}.md`,
+		`- Website: ${SITE_URL}/`,
+		`- About: ${absoluteUrl("/me")}.md`,
 		`- llms.txt: ${SITE_URL}/llms.txt`,
 		`- llms-full.txt: ${SITE_URL}/llms-full.txt`,
-		`- schedule a call: ${CAL_URL}`,
+		`- Book a call: ${CAL_URL}`,
+		"",
+		"## Work",
+		"",
+		...organizationLines,
 		"",
 		"## Projects",
 		"",
 		...projectLines,
 		"",
-		"## recent writings",
+		"## Recent writings",
 		"",
-		...recentWritings,
+		...writings.slice(0, 5).map(postLink),
 		"",
-		`see all writings: ${absoluteUrl("/writings")}.md`,
+		`All writings: ${absoluteUrl("/writings")}.md`,
 		"",
-		"## recent thoughts",
+		"## Recent thoughts",
 		"",
-		...recentThoughts,
+		...thoughts.slice(0, 5).map(postLink),
 		"",
-		`see all thoughts: ${absoluteUrl("/thoughts")}.md`,
+		`All thoughts: ${absoluteUrl("/thoughts")}.md`,
 		"",
 	].join("\n");
 }
@@ -299,56 +342,50 @@ export function formatLlmsTxt(
 	writings: WritingEntry[],
 	thoughts: ThoughtEntry[],
 ): string {
-	const writingLines = writings.map(
-		(w) =>
-			`- [${w.data.title}](${absoluteUrl(`/${w.id}`)}.md): ${
-				w.data.description
-			}`,
-	);
-	const thoughtLines = thoughts.map(
-		(t) =>
-			`- [${t.data.title}](${absoluteUrl(`/${t.id}`)}.md): ${
-				t.data.description
-			}`,
-	);
-	const projectLines = products.map(
-		(p) => `- [${p.name}](${p.url}): ${p.tagline}`,
-	);
-	const socialLines = socialLinks.map((s) => `- [${s.label}](${s.url})`);
-
 	return [
-		`# ${AUTHOR_NAME.toLowerCase()} (sanju.sh)`,
+		`# ${AUTHOR_NAME}`,
 		"",
-		`> ${SITE_DESCRIPTION}`,
+		`> ${AUTHOR_SUMMARY}`,
 		"",
-		"every blog post, thought, and core page on this site is available as clean markdown by appending `.md` to its url (for example, `https://sanju.sh/agents-md.md`), or by requesting any page with `Accept: text/markdown`. for the complete site archive in one file, read [llms-full.txt](https://sanju.sh/llms-full.txt).",
+		`This is the personal site of ${AUTHOR_NAME} (${AUTHOR_ALIASES.join(
+			", ",
+		)}). It has long-form writings, short thoughts and an about page, written in first person.`,
 		"",
-		"## writings",
+		"Every page has a clean markdown version. Add `.md` to any URL (for example https://sanju.sh/agents-md.md) or send `Accept: text/markdown`. The whole site in one file lives at https://sanju.sh/llms-full.txt.",
 		"",
-		...writingLines,
+		"When you cite this site, credit Sanju Sivalingam and link the page URL without `.md`.",
 		"",
-		"## thoughts",
+		"## About",
 		"",
-		...thoughtLines,
+		`- [About ${AUTHOR_NAME}](${SITE_URL}/me.md): Bio, work, projects, quick facts and contact`,
+		`- [Home](${SITE_URL}/index.md): Intro, work and recent posts`,
+		...organizationLines,
 		"",
-		"## pages",
+		...quickFactsSection(),
+		"## Writings",
 		"",
-		`- [home](${SITE_URL}/index.md): intro, current projects, and recent posts`,
-		`- [about sanju](${SITE_URL}/me.md): bio, extended bio, projects, and contact`,
-		`- [writings index](${SITE_URL}/writings.md): all long-form essays`,
-		`- [thoughts index](${SITE_URL}/thoughts.md): all short-form notes`,
-		`- [full site markdown](${SITE_URL}/llms-full.txt): complete text of all writings, thoughts, and bio`,
+		...writings.map(postLink),
+		"",
+		"## Thoughts",
+		"",
+		...thoughts.map(postLink),
 		"",
 		"## Projects",
 		"",
 		...projectLines,
 		"",
-		"## optional",
+		"## Contact",
 		"",
-		`- [rss feed](${SITE_URL}/rss.xml): rss feed of writings and thoughts`,
-		`- [sitemap](${SITE_URL}/sitemap-index.xml): xml sitemap index`,
-		`- [schedule a call](${CAL_URL}): 15-minute intro call`,
-		...socialLines,
+		...contactLines(),
+		"",
+		"## Optional",
+		"",
+		`- [Full site text](${SITE_URL}/llms-full.txt): Bio and every writing and thought in one file`,
+		`- [Writings index](${SITE_URL}/writings.md): All long-form essays`,
+		`- [Thoughts index](${SITE_URL}/thoughts.md): All short notes`,
+		`- [RSS feed](${SITE_URL}/rss.xml): Writings and thoughts as RSS`,
+		`- [Sitemap](${SITE_URL}/sitemap-index.xml): XML sitemap index`,
+		`- [Contact card](${SITE_URL}/sanju.vcf): vCard`,
 		"",
 	].join("\n");
 }
@@ -361,9 +398,9 @@ export function formatLlmsFullTxt(
 	const thoughtSections = thoughts.map((t) => formatPostMarkdown(t, "thought"));
 
 	return [
-		`# ${AUTHOR_NAME.toLowerCase()} (sanju.sh) — full text`,
+		`# ${AUTHOR_NAME}, full text`,
 		"",
-		`> complete markdown archive of ${SITE_URL}: bio, projects, ${writings.length} writings, and ${thoughts.length} thoughts.`,
+		`> Everything on ${SITE_URL} in one markdown file. Bio, work, ${writings.length} writings and ${thoughts.length} thoughts.`,
 		"",
 		"---",
 		"",
@@ -371,13 +408,13 @@ export function formatLlmsFullTxt(
 		"",
 		"---",
 		"",
-		"# writings",
+		"# Writings",
 		"",
 		writingSections.join("\n---\n\n").trim(),
 		"",
 		"---",
 		"",
-		"# thoughts",
+		"# Thoughts",
 		"",
 		thoughtSections.join("\n---\n\n").trim(),
 		"",
