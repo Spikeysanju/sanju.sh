@@ -18,6 +18,13 @@ const sections = [
 	{ id: "thoughts", label: "Thoughts" },
 ];
 const elsewhere = socialLinks.filter((link) => link.me);
+const companies = [
+	{ name: "ThisUX", url: "https://thisux.com" },
+	{ name: "AGI", url: "https://theagi.company" },
+	{ name: "DunSocial", url: "https://dunsocial.com" },
+];
+// on phones the intro only shows on the home page, so sections open on their content
+const isHome = !section;
 ---
 
 <!doctype html>
@@ -27,8 +34,8 @@ const elsewhere = socialLinks.filter((link) => link.me);
 	</head>
 
 	<body class='site'>
-		<aside class='flex flex-col lg:sticky lg:self-start lg:top-(--pad) lg:h-[calc(100dvh_-_2*var(--pad))]'>
-			<header class='flex justify-between'>
+		<aside class='contents lg:flex lg:flex-col lg:sticky lg:self-start lg:top-(--pad) lg:h-[calc(100dvh_-_2*var(--pad))]'>
+			<header class='order-1 flex justify-between'>
 				<p>
 					<a href='/'>Sanju Sivalingam</a><br />
 					<span class='dim'>Chennai, India<span class='mx-[.45em]'>·</span><Clock /></span>
@@ -39,19 +46,24 @@ const elsewhere = socialLinks.filter((link) => link.me);
 				</p>
 			</header>
 
-			<div class='mt-[76px] max-w-[375px] space-y-[22px]'>
-				<p>What started as an interest in computers somehow became a career in design, engineering and AI.</p>
-				<p class='dim'>Never had a five-year plan.<br />Never stuck to one thing.<br />Still curious about everything.</p>
-				<p>So far, so good.<br /><span class='dim'>ThisUX, AGI &amp; DunSocial</span></p>
+			<div class='order-2 -mt-[22px] max-w-[375px] space-y-[22px] lg:mt-[76px]'>
+				<p class:list={[!isHome && 'max-lg:hidden']}>What started as an interest in computers somehow became a career in design, engineering and AI.</p>
+				<p class:list={['dim', !isHome && 'max-lg:hidden']}>Never had a five-year plan.<br />Never stuck to one thing.<br />Still curious about everything.</p>
+				<p class:list={[!isHome && 'max-lg:hidden']}>
+					So far, so good.<br />
+					{companies.map(({ name, url }, i) => (
+						<>{i > 0 && (i === companies.length - 1 ? ' & ' : ', ')}<a class='dim' href={url} target='_blank' rel='noopener'>{name}</a></>
+					))}
+				</p>
 				<p>
-					I also write.
-					{sections.map(({ id, label }) => (
-						<><br /><a class='dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
+					<span class:list={[!isHome && 'max-lg:hidden']}>I also write.<br /></span>
+					{sections.map(({ id, label }, i) => (
+						<>{i > 0 && <><br class='max-lg:hidden' /><span class='dim mx-[.45em] lg:hidden'>·</span></>}<a class='dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
 					))}
 				</p>
 			</div>
 
-			<p class='mt-auto pt-16'>
+			<p class='order-4 lg:mt-auto lg:pt-16'>
 				Elsewhere.
 				{elsewhere.map((link) => (
 					<><br /><a class='dim' href={link.url} target='_blank' rel='me noopener'>{link.name}</a></>
@@ -59,7 +71,7 @@ const elsewhere = socialLinks.filter((link) => link.me);
 			</p>
 		</aside>
 
-		<main>
+		<main class='order-3'>
 			<slot />
 		</main>
 
@@ -73,7 +85,7 @@ const elsewhere = socialLinks.filter((link) => link.me);
 	.site {
 		--pad: 24px;
 		--aside: 100%;
-		--gap: 64px;
+		--gap: 48px;
 		display: grid;
 		gap: var(--gap);
 		padding: var(--pad) var(--pad) 64px;

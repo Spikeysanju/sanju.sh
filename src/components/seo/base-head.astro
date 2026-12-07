@@ -44,7 +44,7 @@ const {
 const pathname = normalizePath(Astro.url.pathname);
 const canonicalURL = absoluteUrl(pathname);
 const isHome = pathname === "/";
-const fullTitle = isHome ? title : `${title} | sanju`;
+const fullTitle = isHome ? title : `${title} | ${AUTHOR_NAME}`;
 const resolvedImage = absoluteAssetUrl(image, Astro.url);
 const markdownAlternateUrl = noindex
 	? null
