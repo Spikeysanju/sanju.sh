@@ -1,47 +1,107 @@
 ---
-import { clsx, getBackgroundColorClass } from '@utils/index';
-
 interface Props {
 	title: string;
 	cta_label: string;
-	bg_colour: string;
+	// kept so existing posts keep working, the card now follows the site palette
+	bg_colour?: string;
 	xHandle?: string;
 	link?: string;
 }
 
-const { title, cta_label, bg_colour, xHandle, link }: Props = Astro.props;
+const { title, cta_label, link }: Props = Astro.props;
+
+const href = link || "https://cal.com/imsanju/15min";
+const mailto =
+	"mailto:work@sanju.sh?subject=Let's%20Build%20Something%20Remarkable&body=Hi%20Sanju%2C%0A%0AI%20came%20across%20your%20projects%20and%20was%20impressed%20by%20it.%20I%20would%20love%20to%20discuss%20the%20possibility%20of%20collaborating%20on%20a%20new%20project.%20Looking%20forward%20to%20hearing%20from%20you.%0A%0ABest%20regards%2C%0A%5BYour%20Name%5D";
 ---
 
-<div
-	class={clsx(
-		'flex flex-row w-full items-center justify-between gap-3 p-6 relative transition-all duration-75 ease-in-out rounded-2xl',
-		getBackgroundColorClass(bg_colour)
-	)}>
-	<div class='w-full flex flex-col gap-3'>
-		<h5
-			class='text-gray-950 dark:text-gray-950 font-medium w-full text-base sm:text-xl md:text-2xl leading-tight text-pretty'>
-			{title}
-		</h5>
+<aside class='cta not-prose'>
+	<p class='cta-title'>{title}</p>
 
-		<div class='w-full flex flex-row gap-2'>
-		<button
-			id='button-schedule-meeting'
-			data-umami-event={link ? `cta-custom-link-${cta_label}` : 'cta-schedule-meeting'}
-			class={clsx(
-				'bg-gray-950 text-white font-medium py-2 px-4 rounded-full w-fit cursor-pointer'
-			)}
-			onclick={`window.open('${link || 'https://cal.com/imsanju/15min'}', '_blank')`}>
+	<div class='cta-actions'>
+		<a
+			class='cta-primary'
+			href={href}
+			target='_blank'
+			rel='noopener'
+			data-umami-event={link ? `cta-custom-link-${cta_label}` : 'cta-schedule-meeting'}>
 			{cta_label}
-		</button>
+			<span aria-hidden='true'>↗</span>
+		</a>
 
-			<button
-				id='button-email-me'
-				data-umami-event='cta-email-me'
-				class='text-black font-medium py-2 px-4 rounded-full w-fit underline underline-offset-2 cursor-pointer'
-				onclick="window.location.href=`mailto:work@sanju.sh?subject=Let's%20Build%20Something%20Remarkable&body=Hi%20Sanju%2C%0A%0AI%20came%20across%20your%20projects%20and%20was%20impressed%20by%20it.%20I%20would%20love%20to%20discuss%20the%20possibility%20of%20collaborating%20on%20a%20new%20project.%20Looking%20forward%20to%20hearing%20from%20you.%0A%0ABest%20regards%2C%0A%5BYour%20Name%5D`">
-				Email me
-			</button>
-
-		</div>
+		{
+			!link && (
+				<a class='cta-secondary' href={mailto} data-umami-event='cta-email-me'>
+					Or email me
+				</a>
+			)
+		}
 	</div>
-</div>
+</aside>
+
+<style>
+	.cta {
+		margin: 40px 0;
+		padding: 20px;
+		border-radius: 12px;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.cta-title {
+		margin: 0;
+		color: var(--color-text);
+		font-weight: 500;
+		text-wrap: pretty;
+	}
+
+	.cta-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 16px;
+		margin-top: 16px;
+	}
+
+	.cta-primary {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		max-width: 100%;
+		padding: 7px 14px;
+		border-radius: 999px;
+		background: var(--color-text);
+		color: var(--color-bg);
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 1.4;
+		text-decoration: none;
+		transition: opacity 0.2s;
+	}
+
+	.cta-primary:hover {
+		opacity: 0.85;
+	}
+
+	.cta-primary span {
+		color: var(--ds-gray-600);
+	}
+
+	.cta-secondary {
+		color: var(--color-text-muted);
+		font-size: 14px;
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	.cta-secondary:hover {
+		color: var(--color-text);
+	}
+
+	@media (min-width: 640px) {
+		.cta {
+			padding: 24px;
+		}
+	}
+</style>
