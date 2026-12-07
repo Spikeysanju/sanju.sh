@@ -76,7 +76,7 @@ function buildSvg(title: string, section: string): string {
 	const len = title.length;
 	const fontSize = len > 40 ? 48 : len > 25 ? 56 : 64;
 	const lineHeight = fontSize * 1.15;
-	const lines = wrapText(title.toLowerCase(), fontSize, 900);
+	const lines = wrapText(title, fontSize, 900);
 	const titleBlockHeight = lines.length * lineHeight;
 	const titleY = (630 - titleBlockHeight) / 2 + fontSize * 0.8;
 

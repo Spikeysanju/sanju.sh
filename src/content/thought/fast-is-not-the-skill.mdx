@@ -1,6 +1,6 @@
 ---
-title: "fast is not the skill anymore"
-description: "the model is fast. that question is settled. the skill now is knowing the output is wrong and being able to say why."
+title: "Fast is not the skill anymore"
+description: "The model is fast. That question is settled. The skill now is knowing the output is wrong and being able to say why."
 category: "ai"
 showTldr: false
 pubDate: "Sep 10 2026"
@@ -8,19 +8,19 @@ updatedDate: "Sep 10 2026"
 readingTime: 3
 ---
 
-the model is fast. we're past that.
+The model is fast. We're past that.
 
-whatever you were going to spend 3 hours typing, it hands you in 90 seconds. so speed isn't what separates people anymore.
+Whatever you were going to spend 3 hours typing, it hands you in 90 seconds. So speed isn't what separates people anymore.
 
-the skill now is knowing the output is wrong and being able to say why. most people entering this field cannot do that yet. and nobody is giving them a way to learn it.
+The skill now is knowing the output is wrong and being able to say why. Most people entering this field cannot do that yet. And nobody is giving them a way to learn it.
 
-## the work split in two
+## The work split in two
 
-models made producing code and design almost free. they did not make judgment free.
+Models made producing code and design almost free. They did not make judgment free.
 
-so the work split in two. one half is generating output. the other half is deciding if the output is any good.
+So the work split in two. One half is generating output. The other half is deciding if the output is any good.
 
-only the first half got automated. that's basically it.
+Only the first half got automated. That's basically it.
 
 ```mermaid
 flowchart TD
@@ -30,23 +30,23 @@ flowchart TD
   J --> Y[still on you]:::red
 ```
 
-## what the day actually looks like
+## What the day actually looks like
 
-prompt. read the output. it is wrong somewhere. prompt again. add a constraint. paste an error. try a different framing. something finally runs. ship it.
+Prompt. Read the output. It is wrong somewhere. Prompt again. Add a constraint. Paste an error. Try a different framing. Something finally runs. Ship it.
 
-that's not engineering. that's just grinding until something sticks.
+That's not engineering. That's just grinding until something sticks.
 
-it feels productive because there is motion the entire time. tokens are moving. the diff is growing. something appears on screen every few seconds. but nothing got decided.
+It feels productive because there is motion the entire time. Tokens are moving. The diff is growing. Something appears on screen every few seconds. But nothing got decided.
 
-you can spend 8 hours like this and not make a single choice you could defend in a room.
+You can spend 8 hours like this and not make a single choice you could defend in a room.
 
-## the missing layer
+## The missing layer
 
-under every piece of shipped work there is a layer of questions that never show up in the diff.
+Under every piece of shipped work there is a layer of questions that never show up in the diff.
 
-is this the right shape. what breaks at 10x. what happens on the unhappy path. why this abstraction. what did we just make expensive to change later.
+Is this the right shape. What breaks at 10x. What happens on the unhappy path. Why this abstraction. What did we just make expensive to change later.
 
-none of that lives in the output. it lives in the decision behind the output.
+None of that lives in the output. It lives in the decision behind the output.
 
 ```mermaid
 flowchart BT
@@ -62,21 +62,21 @@ flowchart BT
   Hidden -- "decides all of it" --> Visible
 ```
 
-the model will happily give you something that works for the case in front of it and quietly lock you into a structure you'll hate in 6 months. it doesn't know that. nobody asked it.
+The model will happily give you something that works for the case in front of it and quietly lock you into a structure you'll hate in 6 months. It doesn't know that. Nobody asked it.
 
-## opinions come from consequences
+## Opinions come from consequences
 
-people think juniors are lazy. they're not.
+People think juniors are lazy. They're not.
 
-nobody asks the hard questions because nobody has a stake in the answer. if the model made the call, the call is not yours. you did not weigh anything. you did not reject an alternative. so there is nothing to be curious about and nothing to protect.
+Nobody asks the hard questions because nobody has a stake in the answer. If the model made the call, the call is not yours. You did not weigh anything. You did not reject an alternative. So there is nothing to be curious about and nothing to protect.
 
-the work arrives already finished. you are a reviewer of something you did not think about.
+The work arrives already finished. You are a reviewer of something you did not think about.
 
-i keep landing on the same word. opinions.
+I keep landing on the same word. Opinions.
 
-opinions are not personality. they are compressed experience. you built it the wrong way once, you paid for it for 1 year, and now you have a rule.
+Opinions are not personality. They are compressed experience. You built it the wrong way once, you paid for it for 1 year, and now you have a rule.
 
-own a decision, live with what it costs you, form a view. if the model owns the decision, the loop never closes.
+Own a decision, live with what it costs you, form a view. If the model owns the decision, the loop never closes.
 
 ```mermaid
 flowchart LR
@@ -96,32 +96,32 @@ flowchart LR
   end
 ```
 
-## we deleted the reps
+## We deleted the reps
 
-this isn't a juniors problem. we deleted the reps.
+This isn't a juniors problem. We deleted the reps.
 
-the way you used to build judgment was slow and painful. get it wrong. own it. fix it. watch it break again. form an opinion. repeat for 4 years.
+The way you used to build judgment was slow and painful. Get it wrong. Own it. Fix it. Watch it break again. Form an opinion. Repeat for 4 years.
 
-that loop was miserable and it worked. we automated the miserable part and then acted surprised that nobody is learning.
+That loop was miserable and it worked. We automated the miserable part and then acted surprised that nobody is learning.
 
-if you're senior right now, you're running on judgment you paid for with pain nobody goes through anymore. worth being honest about that.
+If you're senior right now, you're running on judgment you paid for with pain nobody goes through anymore. Worth being honest about that.
 
-## what actually helps
+## What actually helps
 
-make people say what they expected before they run it. just a sentence. if the output surprises you and you cannot say why, you did not understand the problem. you understood the prompt.
+Make people say what they expected before they run it. Just a sentence. If the output surprises you and you cannot say why, you did not understand the problem. You understood the prompt.
 
-ask why in review and refuse to accept "the model suggested it." the question is the rep.
+Ask why in review and refuse to accept "the model suggested it." The question is the rep.
 
-let people be wrong in places that cost something small. judgment comes from being wrong somewhere it stung a little.
+Let people be wrong in places that cost something small. Judgment comes from being wrong somewhere it stung a little.
 
-have people write the failure cases first. before any code. the model will not volunteer that list.
+Have people write the failure cases first. Before any code. The model will not volunteer that list.
 
-read the output like it came from a stranger who is confident and occasionally lying. because it did.
+Read the output like it came from a stranger who is confident and occasionally lying. Because it did.
 
-## the short version
+## The short version
 
-the tools got fast. the bar for taste didn't move.
+The tools got fast. The bar for taste didn't move.
 
-producing things is no longer where the value is. knowing which produced thing is right, and being able to say why out loud, is the only part left that is actually yours.
+Producing things is no longer where the value is. Knowing which produced thing is right, and being able to say why out loud, is the only part left that is actually yours.
 
-fast isn't the skill anymore. it hasn't been for a while.
+Fast isn't the skill anymore. It hasn't been for a while.
