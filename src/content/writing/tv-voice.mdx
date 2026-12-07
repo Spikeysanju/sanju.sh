@@ -2,7 +2,6 @@
 title: "I took back the assistant button"
 description: "The mic button on my Mi TV remote only talks to Google. With Claude Code I made it open my own voice search instead. No root, and Android tried hard to stop me."
 pubDate: 'Oct 19 2026'
-updatedDate: "Dec 7 2026"
 readingTime: 4
 ---
 
@@ -70,7 +69,7 @@ const heard = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
 
 The TV records until about a second of quiet, sends the WAV, Whisper writes it down, and Exa searches the web for it. A shared key keeps strangers from using my Whisper and Exa credits. The whole round trip takes about five seconds.
 
-![Wall-E voice search on the TV, showing results for "can you explain more about Tesla roadster?"](/images/writing/tv-voice-search.png)
+<img src="/images/writing/tv-voice-search.png" alt="Wall-E voice search on the TV, showing results for &quot;can you explain more about Tesla roadster?&quot;" width="1920" height="1080" loading="lazy" decoding="async" />
 
 **Did it work?**
 

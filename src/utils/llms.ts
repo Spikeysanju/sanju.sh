@@ -92,6 +92,15 @@ export function cleanMdxForLlm(rawBody = ""): string {
 	// Strip <EndCTA ... /> and any other self-closing PascalCase JSX widgets
 	text = text.replace(/<[A-Z][A-Za-z0-9]*\b[\s\S]*?\/>/g, "");
 
+	// Turn <img> tags (used where a post needs width and height) back into
+	// markdown images with absolute urls
+	text = text.replace(/<img\b[^>]*\/?>/gi, (tag) => {
+		const src = extractAttr(tag, "src");
+		if (!src) return "";
+		const url = src.startsWith("http") ? src : absoluteUrl(src);
+		return `![${extractAttr(tag, "alt") ?? ""}](${url})`;
+	});
+
 	// Restore fenced code blocks
 	text = text.replace(
 		new RegExp(`${placeholderPrefix}(\\d+)___`, "g"),

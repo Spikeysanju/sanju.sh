@@ -11,13 +11,13 @@ export async function GET(context) {
 	const items = [
 		...posts.map((post) => ({
 			title: post.data.title,
-			pubDate: post.data.updatedDate ?? post.data.pubDate,
+			pubDate: post.data.pubDate,
 			description: post.data.description.trim(),
 			link: `/${post.id}`,
 		})),
 		...thoughts.map((thought) => ({
 			title: thought.data.title,
-			pubDate: thought.data.updatedDate ?? thought.data.pubDate,
+			pubDate: thought.data.pubDate,
 			description: thought.data.description.trim(),
 			link: `/${thought.id}`,
 			categories: [thought.data.category],

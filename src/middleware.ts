@@ -5,8 +5,11 @@ import { resolveLegacyPath } from "@utils/legacy-redirects";
 import { markdownPathFor } from "@utils/llms";
 import { absoluteUrl, normalizePath } from "@utils/seo";
 
-const HTML_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
-const FEED_CACHE = "public, s-maxage=1800, stale-while-revalidate=86400";
+// browsers ignore s-maxage but honour stale-while-revalidate, so with no
+// max-age they showed a page from before the last deploy once before
+// refetching. tell them to check every time; the edge cache keeps the speed.
+const HTML_CACHE = "public, max-age=0, must-revalidate, s-maxage=3600";
+const FEED_CACHE = "public, max-age=0, must-revalidate, s-maxage=1800";
 const NO_STORE = "no-store";
 
 /** how long the edge keeps a rendered response, in seconds */
