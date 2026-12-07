@@ -1,8 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import { ScrollProgress } from "@components/misc";
+import PostLayout from "@layouts/post-layout.astro";
 import ThoughtsLayout from "@layouts/thoughts-layout.astro";
-import WritingLayout from "@layouts/writing-layout.astro";
 import { getReadingTime, getWordCount } from "@utils/index";
 
 const { slug } = Astro.params;
@@ -22,24 +22,6 @@ const { Content } = await render(post);
 const body = post.body ?? "";
 const readingTime = getReadingTime(body);
 const wordCount = getWordCount(body);
-
-function relatedFrom(
-	entries: typeof writings | typeof thoughts,
-	currentId: string,
-	sectionLabel: string,
-	limit = 3,
-) {
-	return entries
-		.filter((entry) => entry.id !== currentId)
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-		.slice(0, limit)
-		.map((entry) => ({
-			title: entry.data.title,
-			description: entry.data.description,
-			slug: entry.id,
-			sectionLabel,
-		}));
-}
 
 function relatedThoughts(currentId: string, category: string, limit = 3) {
 	const sameCategory = thoughts
@@ -65,13 +47,17 @@ function relatedThoughts(currentId: string, category: string, limit = 3) {
 	}));
 }
 
-const relatedPosts = writing
-	? relatedFrom(writings, writing.id, "writing")
-	: thought
-		? relatedThoughts(thought.id, thought.data.category)
-		: [];
+const relatedPosts = thought
+	? relatedThoughts(thought.id, thought.data.category)
+	: [];
 
-const heroImage = writing?.data.heroImage;
+// the next older post in the same list
+const newestFirst = (writing ? writings : thoughts).toSorted(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const older = newestFirst[newestFirst.findIndex((e) => e.id === post.id) + 1];
+const next = older && { title: older.data.title, slug: older.id };
+
 // always share the generated 1200x630 card; hero images stay in the page
 const ogImage = writing ? `/og/writings/${slug}` : `/og/thoughts/${slug}`;
 
@@ -91,18 +77,20 @@ const breadcrumbs = writing
 ---
 
 {writing ? (
-	<WritingLayout
+	<PostLayout
 		{...writing.data}
-		heroImage={heroImage}
-		ogImage={ogImage}
+		section='writings'
+		image={ogImage}
 		readingTime={readingTime}
 		wordCount={wordCount}
-		relatedPosts={relatedPosts}
 		breadcrumbs={breadcrumbs}
+		next={next}
 	>
+		{writing.data.heroImage && (
+			<img src={writing.data.heroImage} alt={writing.data.title} width='1200' height='630' fetchpriority='high' decoding='async' />
+		)}
 		<Content />
-		<ScrollProgress />
-	</WritingLayout>
+	</PostLayout>
 ) : thought ? (
 	<ThoughtsLayout
 		{...thought.data}

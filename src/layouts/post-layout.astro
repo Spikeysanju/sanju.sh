@@ -1,0 +1,188 @@
+---
+import FormattedDate from "@components/misc/formatted-date.astro";
+import SiteLayout from "@layouts/site-layout.astro";
+import type { BreadcrumbItem } from "@utils/seo";
+
+interface Props {
+	section: "writings" | "thoughts";
+	title: string;
+	description: string;
+	pubDate: Date;
+	updatedDate?: Date;
+	readingTime: number;
+	wordCount: number;
+	image: string;
+	breadcrumbs: BreadcrumbItem[];
+	next?: { title: string; slug: string };
+}
+
+const {
+	section,
+	title,
+	pubDate,
+	updatedDate,
+	readingTime,
+	next,
+	image,
+	...head
+} = Astro.props;
+---
+
+<SiteLayout
+	{...head}
+	section={section}
+	title={title}
+	image={image}
+	type='article'
+	publishedTime={pubDate}
+	modifiedTime={updatedDate}>
+	<article class='max-w-[620px]'>
+		<slot name='kicker' />
+		<h1 class='mb-[18px] text-[clamp(36px,5vw,52px)] leading-[1.05] font-medium tracking-[-0.035em] text-balance'>
+			{title}
+		</h1>
+		<p class='dim mb-10'>
+			<FormattedDate date={pubDate.toString()} />
+			<span data-ago={pubDate.toISOString()}></span> · {readingTime} min read
+		</p>
+
+		<div class='post prose dark:prose-invert max-w-none'>
+			<slot />
+		</div>
+
+		<nav class='dim mt-12 flex justify-between gap-6 border-t border-(--ds-gray-100) pt-5'>
+			<a class='dim' href={`/${section}`}>← All {section === 'writings' ? 'writing' : 'thoughts'}</a>
+			{next && <a class='dim text-right' href={`/${next.slug}`}>Next: {next.title} →</a>}
+		</nav>
+	</article>
+</SiteLayout>
+
+<style is:global>
+	.post {
+		font-size: inherit;
+		line-height: inherit;
+		--tw-prose-body: var(--color-text);
+		--tw-prose-headings: var(--color-text);
+		--tw-prose-bold: var(--color-text);
+		--tw-prose-links: var(--color-text);
+		--tw-prose-code: var(--color-text);
+		--tw-prose-quotes: var(--color-text);
+		--tw-prose-pre-code: var(--color-text);
+		--tw-prose-pre-bg: var(--ds-gray-100);
+		--tw-prose-counters: var(--color-text-muted);
+		--tw-prose-bullets: var(--ds-gray-600);
+		--tw-prose-hr: var(--ds-gray-300);
+		--tw-prose-quote-borders: var(--ds-gray-300);
+		--tw-prose-captions: var(--color-text-muted);
+		--tw-prose-th-borders: var(--ds-gray-300);
+		--tw-prose-td-borders: var(--ds-gray-300);
+	}
+
+	.post :is(p, ul, ol, pre, blockquote, figure) {
+		margin: 0 0 22px;
+	}
+
+	.post :is(h2, h3, h4) {
+		position: relative;
+		margin: 40px 0 14px;
+		font-size: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.post a {
+		font-weight: inherit;
+		text-decoration-color: var(--ds-gray-500);
+		text-underline-offset: 3px;
+	}
+
+	.post img {
+		border-radius: 6px;
+	}
+
+	.post pre {
+		padding: 16px 18px;
+		border-radius: 6px;
+		font-size: 14px;
+		line-height: 1.7;
+	}
+
+	.post :not(pre) > code {
+		padding: 1px 5px;
+		border-radius: 4px;
+		background: var(--ds-gray-100);
+		font-size: 0.88em;
+		font-weight: 400;
+	}
+
+	.post :not(pre) > code::before,
+	.post :not(pre) > code::after {
+		content: none;
+	}
+
+	/* click a heading to copy its link */
+	.post :is(h2, h3, h4)[id]::after {
+		content: "#";
+		position: absolute;
+		left: -1.5rem;
+		opacity: 0;
+		color: var(--color-text-muted);
+		transition: opacity 0.15s;
+	}
+
+	.post :is(h2, h3, h4)[id]:hover::after {
+		opacity: 1;
+	}
+
+	.post :is(h2, h3, h4)[id].is-copied::after {
+		content: "✓";
+		opacity: 1;
+	}
+</style>
+
+<script>
+	// "(n days ago)" is worked out in the browser because pages are cached
+	const day = 864e5;
+	const today = new Date().setHours(0, 0, 0, 0);
+	for (const el of document.querySelectorAll<HTMLElement>("[data-ago]")) {
+		const date = new Date(el.dataset.ago ?? "").setHours(0, 0, 0, 0);
+		const days = Math.round((today - date) / day);
+		el.textContent =
+			days < 1 ? " (today)" : ` (${days} ${days === 1 ? "day" : "days"} ago)`;
+	}
+
+	for (const heading of document.querySelectorAll(".post :is(h2, h3, h4)[id]")) {
+		heading.addEventListener("click", () => {
+			const url = `${location.origin}${location.pathname}#${heading.id}`;
+			navigator.clipboard.writeText(url);
+			history.replaceState(null, "", `#${heading.id}`);
+			heading.classList.add("is-copied");
+			setTimeout(() => heading.classList.remove("is-copied"), 1200);
+		});
+	}
+
+	// light ticks while reading, stronger ones at each quarter of the article
+	const article = document.querySelector("article");
+	const vibrate = (pattern: number | number[]) => navigator.vibrate?.(pattern);
+	const quarters: (number | number[])[] = [15, 25, [15, 30, 25], [30, 50, 40]];
+	let fired = 0;
+	let lastY = scrollY;
+	let travel = 0;
+
+	addEventListener(
+		"scroll",
+		() => {
+			if (!article) return;
+			travel += Math.abs(scrollY - lastY);
+			lastY = scrollY;
+			if (travel >= 150) {
+				vibrate(8);
+				travel %= 150;
+			}
+			const top = article.getBoundingClientRect().top + scrollY;
+			const progress = (scrollY + innerHeight - top) / article.offsetHeight;
+			while (fired < 4 && progress >= (fired + 1) / 4) vibrate(quarters[fired++]);
+		},
+		{ passive: true },
+	);
+</script>
