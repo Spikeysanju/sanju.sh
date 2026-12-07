@@ -46,7 +46,7 @@ function extractAttr(tag: string, name: string): string | null {
 /**
  * Clean MDX body into plain, token-efficient markdown for LLMs and agents.
  * Preserves fenced code blocks, unwraps text highlights, converts sidenotes
- * to GFM footnotes, turns RevealQuote into a blockquote, and strips JSX noise.
+ * to GFM footnotes, and strips JSX noise.
  */
 export function cleanMdxForLlm(rawBody = ""): string {
 	const codeBlocks: string[] = [];
@@ -85,20 +85,6 @@ export function cleanMdxForLlm(rawBody = ""): string {
 			return `[^${id}]`;
 		},
 	);
-
-	// Convert <RevealQuote ... /> into a standard markdown blockquote
-	text = text.replace(/<RevealQuote\b[\s\S]*?\/>/g, (tag) => {
-		const quote = extractAttr(tag, "quote");
-		const subtitle = extractAttr(tag, "subtitle");
-		if (!quote) return "";
-
-		const lines = quote
-			.split("\n")
-			.map((line) => `> ${line.trim()}`)
-			.join("\n");
-
-		return subtitle ? `${lines}\n>\n> — ${subtitle}` : lines;
-	});
 
 	// Strip <EndCTA ... /> and any other self-closing PascalCase JSX widgets
 	text = text.replace(/<[A-Z][A-Za-z0-9]*\b[\s\S]*?\/>/g, "");
