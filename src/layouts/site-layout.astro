@@ -48,7 +48,7 @@ const isHome = !section;
 
 			<div class='order-2 -mt-[22px] max-w-[375px] space-y-[22px] lg:mt-[76px]'>
 				<p class:list={[!isHome && 'max-lg:hidden']}>What started as an interest in computers somehow became a career in design, engineering and AI.</p>
-				<p class:list={['dim', !isHome && 'max-lg:hidden']}>Never had a five-year plan.<br />Never stuck to one thing.<br />Still curious about everything.<br /><a href='/me' aria-current={Astro.url.pathname === '/me' ? 'page' : undefined}>More about me</a></p>
+				<p class:list={['dim', !isHome && 'max-lg:hidden']}>Never had a five-year plan.<br />Never stuck to one thing.<br />Still curious about everything.</p>
 				<p class:list={[!isHome && 'max-lg:hidden']}>
 					So far, so good.<br />
 					{companies.map(({ name, url }, i) => (
