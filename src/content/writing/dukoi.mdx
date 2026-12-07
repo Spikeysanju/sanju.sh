@@ -143,7 +143,7 @@ xychart-beta
 
 and it doesn't stop at tiny scripts. you can run real databases right next to your apps. `dukoi db create redis` starts valkey 9.1 using about 10 mb of ram. `dukoi db create postgres` starts pglite, which is real postgres 18 running on the phone's node. dukoi wires `REDIS_URL` or `DATABASE_URL` into your app and restarts it automatically.
 
-need a public url behind cgnat with no router config. `dukoi expose` gives you a public https link in seconds, or you can point your own domain through cloudflare.
+need a public url behind cgnat with no router config? `dukoi expose` gives you a public https link in seconds, or you can point your own domain through cloudflare.
 
 it's also built for coding agents from day one. installing the cli automatically teaches claude code, codex, and cursor how to use dukoi, every command supports `--json`, and `dukoi mcp` lets any mcp client talk to your phone directly. you can literally ask your agent to build a telegram bot that sends you the weather every morning and deploy it to your phone.
 
