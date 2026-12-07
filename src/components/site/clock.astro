@@ -1,0 +1,101 @@
+---
+// live chennai time. digits roll over when they change and the colon blinks.
+// filled on the client because pages are cached at the edge.
+---
+
+<span class="clock" data-clock></span>
+
+<style>
+	.clock {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.clock :global(.colon) {
+		animation: blink 1s steps(1, end) infinite;
+	}
+
+	.clock :global(.digit) {
+		display: inline-block;
+		height: 1.55em;
+		overflow: hidden;
+		vertical-align: top;
+	}
+
+	.clock :global(.digit > span) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.clock :global(.digit span span) {
+		height: 1.55em;
+		text-align: center;
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.clock :global(.colon) {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	const clock = document.querySelector<HTMLElement>("[data-clock]");
+	const format = new Intl.DateTimeFormat("en-US", {
+		timeZone: "Asia/Kolkata",
+		hour: "numeric",
+		minute: "2-digit",
+	});
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+	const draw = (el: HTMLElement, time: string) => {
+		el.innerHTML = [...time]
+			.map((c) =>
+				c === ":"
+					? '<span class="colon">:</span>'
+					: `<span class="digit"><span><span>${c}</span></span></span>`,
+			)
+			.join("");
+	};
+
+	const roll = (reel: HTMLElement, c: string) => {
+		const next = document.createElement("span");
+		next.textContent = c;
+		reel.appendChild(next);
+		reel.style.transition = "transform .5s cubic-bezier(.2, .8, .2, 1)";
+		reel.style.transform = "translateY(-50%)";
+		reel.addEventListener(
+			"transitionend",
+			() => {
+				reel.style.transition = "none";
+				reel.style.transform = "";
+				reel.firstElementChild?.remove();
+			},
+			{ once: true },
+		);
+	};
+
+	const tick = () => {
+		if (!clock) return;
+		const time = format.format(new Date()).replace(/\s/g, " ");
+		const prev = clock.dataset.time;
+		if (time === prev) return;
+		clock.dataset.time = time;
+		if (!prev || prev.length !== time.length || still.matches) {
+			draw(clock, time);
+			return;
+		}
+		const reels = clock.querySelectorAll<HTMLElement>(".digit > span");
+		[...time.replace(":", "")].forEach((c, i) => {
+			if (c !== prev.replace(":", "")[i]) roll(reels[i], c);
+		});
+	};
+
+	tick();
+	setInterval(tick, 1000);
+</script>
