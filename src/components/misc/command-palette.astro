@@ -49,12 +49,6 @@ const items = [
 	})),
 	{
 		group: "action",
-		label: "toggle theme",
-		meta: "shortcut: t",
-		action: "cmd:theme",
-	},
-	{
-		group: "action",
 		label: `copy email (${AUTHOR_EMAIL})`,
 		meta: "clipboard",
 		action: "cmd:email",
@@ -97,7 +91,6 @@ const items = [
 		<div class='cmd-palette__foot'>
 			<span>↑↓ navigate</span>
 			<span>↵ open</span>
-			<span>t theme</span>
 		</div>
 	</div>
 </div>
@@ -246,12 +239,6 @@ const items = [
 	let filtered = allItems;
 	let selected = 0;
 
-	function toggleTheme() {
-		document.documentElement.classList.toggle("dark");
-		const isDark = document.documentElement.classList.contains("dark");
-		localStorage.setItem("theme", isDark ? "dark" : "light");
-	}
-
 	function closePalette() {
 		if (!palette) return;
 		palette.hidden = true;
@@ -265,10 +252,6 @@ const items = [
 		}
 		if (action.startsWith("external:")) {
 			window.open(action.slice(9), "_blank", "noopener,noreferrer");
-			return;
-		}
-		if (action === "cmd:theme") {
-			toggleTheme();
 			return;
 		}
 		if (action === "cmd:email") {
@@ -335,17 +318,6 @@ const items = [
 		renderList();
 	});
 
-	function isEditableTarget(target: EventTarget | null) {
-		if (!(target instanceof HTMLElement)) return false;
-		const tag = target.tagName;
-		return (
-			tag === "INPUT" ||
-			tag === "TEXTAREA" ||
-			tag === "SELECT" ||
-			target.isContentEditable
-		);
-	}
-
 	document.addEventListener("keydown", (e) => {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 			e.preventDefault();
@@ -371,17 +343,6 @@ const items = [
 				runAction(filtered[selected].action);
 			}
 			return;
-		}
-
-		if (
-			!e.metaKey &&
-			!e.ctrlKey &&
-			!e.altKey &&
-			!isEditableTarget(e.target) &&
-			e.key.toLowerCase() === "t"
-		) {
-			e.preventDefault();
-			toggleTheme();
 		}
 	});
 </script>

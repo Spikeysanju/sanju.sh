@@ -43,6 +43,7 @@
 
   /* ——— typography tokens ——— */
   :root {
+    color-scheme: light;
     --font-body: 'Uncut Sans', sans-serif;
 
     /* font weights */
@@ -125,6 +126,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --ds-background-100: #000000;
     --ds-background-200: #0a0a0a;
     --ds-gray-100: #1a1a1a;

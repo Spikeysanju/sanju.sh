@@ -83,23 +83,17 @@ const structuredData =
 			}));
 ---
 
-<!-- Theme detection (before paint) -->
+<!-- Theme follows the device setting (before paint, and live when it changes) -->
 <script is:inline>
-	const theme = (() => {
-		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-			return localStorage.getItem('theme') || 'light';
-		}
-		if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-			return 'dark';
-		}
-		return 'light';
+	(() => {
+		const media = window.matchMedia('(prefers-color-scheme: dark)');
+		const apply = () => document.documentElement.classList.toggle('dark', media.matches);
+		apply();
+		media.addEventListener('change', apply);
+		try {
+			localStorage.removeItem('theme');
+		} catch {}
 	})();
-
-	if (theme === 'dark') {
-		document.documentElement.classList.add('dark');
-	} else {
-		document.documentElement.classList.remove('dark');
-	}
 </script>
 
 <!-- Umami analytics -->
