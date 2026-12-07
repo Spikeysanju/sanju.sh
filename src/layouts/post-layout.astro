@@ -97,7 +97,18 @@ const {
 	}
 
 	.post img {
+		max-width: 100%;
+		height: auto;
 		border-radius: 6px;
+	}
+
+	/* wide tables scroll inside the column instead of the whole page */
+	@media (max-width: 639px) {
+		.post table {
+			display: block;
+			max-width: 100%;
+			overflow-x: auto;
+		}
 	}
 
 	.post pre {
@@ -113,6 +124,7 @@ const {
 		background: var(--ds-gray-100);
 		font-size: 0.88em;
 		font-weight: 400;
+		overflow-wrap: anywhere;
 	}
 
 	.post :not(pre) > code::before,

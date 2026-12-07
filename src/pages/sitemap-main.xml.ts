@@ -1,7 +1,14 @@
+import { getCollection } from "astro:content";
 import { SITE_URL } from "@data/index";
 import type { APIRoute } from "astro";
 
-const now = new Date().toISOString();
+type Entry = { data: { pubDate: Date; updatedDate?: Date } };
+
+/** newest post date in a collection, so lastmod moves only when content does */
+const latest = (entries: Entry[]) =>
+	Math.max(
+		...entries.map((e) => (e.data.updatedDate ?? e.data.pubDate).valueOf()),
+	);
 
 const pages = [
 	{ path: "/", changefreq: "weekly", priority: "1.0" },
@@ -11,14 +18,32 @@ const pages = [
 ];
 
 export const GET: APIRoute = async () => {
+	const [writings, thoughts] = await Promise.all([
+		getCollection("writing"),
+		getCollection("thought"),
+	]);
+	const lastWriting = latest(writings);
+	const lastThought = latest(thoughts);
+	// the me page has no content date, so it goes without a lastmod
+	const lastmod: Record<string, number | undefined> = {
+		"/": Math.max(lastWriting, lastThought),
+		"/writings": lastWriting,
+		"/thoughts": lastThought,
+	};
+	const lastmodTag = (path: string) => {
+		const time = lastmod[path];
+		return time
+			? `<lastmod>${new Date(time).toISOString()}</lastmod>\n    `
+			: "";
+	};
+
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${pages
 		.map(
 			(page) => `<url>
     <loc>${page.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${page.path}`}</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
+    ${lastmodTag(page.path)}<changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`,
 		)
