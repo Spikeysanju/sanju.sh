@@ -5,7 +5,7 @@ import type { APIRoute } from "astro";
 export const GET: APIRoute = async ({ params }) => {
 	const slug = params.slug;
 	if (!slug) {
-		return markdownResponse("# 404 — not found\n", 404);
+		return markdownResponse("# 404, not found\n", 404);
 	}
 
 	const [writings, thoughts] = await Promise.all([
@@ -23,5 +23,5 @@ export const GET: APIRoute = async ({ params }) => {
 		return markdownResponse(formatPostMarkdown(thought, "thought"));
 	}
 
-	return markdownResponse("# 404 — not found\n", 404);
+	return markdownResponse("# 404, not found\n", 404);
 };
