@@ -1,41 +1,26 @@
 ---
 import { getCollection } from "astro:content";
 import { ThoughtsItem } from "@components/cards";
-import { Header } from "@components/misc";
-import { BaseHead } from "@components/seo";
-import RootLayout from "@layouts/root-layout.astro";
+import SiteLayout from "@layouts/site-layout.astro";
 
 const thoughts = (await getCollection("thought")).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---
 
-<!doctype html>
-<html lang='en'>
-	<head>
-		<BaseHead
-			title="thoughts"
-			description="short notes from sanju sivalingam on ai, design, product, tools, and building."
-		/>
-	</head>
-	<RootLayout>
-		<div
-			id='navbar+title'
-			class='flex flex-col w-full gap-6 max-w-xl'>
-			<Header />
-			<h1 class='w-full type-page-title mb-6'>thoughts</h1>
-
-			{
-				thoughts.map((thought, i) => (
-					<ThoughtsItem
-						category={thought.data.category}
-						content={thought.data.description}
-						pubDate={thought.data.pubDate}
-						slug={thought.id}
-						index={i}
-					/>
-				))
-			}
-		</div>
-	</RootLayout>
-</html>
+<SiteLayout
+	title='thoughts'
+	description='short notes from sanju sivalingam on ai, design, product, tools, and building.'
+	section='thoughts'>
+	<div class='grid max-w-[600px] gap-7 pt-1'>
+		{thoughts.map((thought, i) => (
+			<ThoughtsItem
+				category={thought.data.category}
+				content={thought.data.description}
+				pubDate={thought.data.pubDate}
+				slug={thought.id}
+				index={i}
+			/>
+		))}
+	</div>
+</SiteLayout>

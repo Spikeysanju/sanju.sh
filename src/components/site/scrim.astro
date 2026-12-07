@@ -1,0 +1,64 @@
+---
+// progressive blur at the top and bottom edges of the scrolling column.
+// six stacked backdrop blurs, each masked to its own band. no colour fade.
+const layers = Array.from({ length: 6 });
+---
+
+<div class="scrim top" aria-hidden="true">{layers.map(() => <i />)}</div>
+<div class="scrim bottom" aria-hidden="true">{layers.map(() => <i />)}</div>
+
+<style>
+	.scrim {
+		position: fixed;
+		left: 0;
+		right: 0;
+		z-index: 30;
+		pointer-events: none;
+	}
+
+	/* the column only scrolls under the top edge on wide screens */
+	.top {
+		display: none;
+		top: 0;
+		height: 48px;
+		--dir: to top;
+	}
+
+	.bottom {
+		bottom: 0;
+		height: 64px;
+		--dir: to bottom;
+	}
+
+	/* start halfway into the gap between the columns */
+	@media (min-width: 1024px) {
+		.scrim {
+			left: calc(var(--pad) + var(--aside) + var(--gap) / 2);
+		}
+
+		.top {
+			display: block;
+		}
+	}
+
+	i {
+		position: absolute;
+		inset: 0;
+		--a: calc((var(--n) - 1) * 12.5%);
+		-webkit-mask-image: linear-gradient(var(--dir), transparent var(--a), #000 calc(var(--a) + 12.5%), #000 calc(var(--a) + 25%), transparent calc(var(--a) + 37.5%));
+		mask-image: linear-gradient(var(--dir), transparent var(--a), #000 calc(var(--a) + 12.5%), #000 calc(var(--a) + 25%), transparent calc(var(--a) + 37.5%));
+		-webkit-backdrop-filter: blur(var(--b));
+		backdrop-filter: blur(var(--b));
+	}
+
+	i:nth-child(1) { --n: 1; --b: 0.5px; }
+	i:nth-child(2) { --n: 2; --b: 1px; }
+	i:nth-child(3) { --n: 3; --b: 2px; }
+	i:nth-child(4) { --n: 4; --b: 3px; }
+	i:nth-child(5) { --n: 5; --b: 5px; }
+	i:nth-child(6) {
+		--b: 8px;
+		-webkit-mask-image: linear-gradient(var(--dir), transparent 62.5%, #000 75%);
+		mask-image: linear-gradient(var(--dir), transparent 62.5%, #000 75%);
+	}
+</style>

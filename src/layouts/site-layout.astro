@@ -1,0 +1,105 @@
+---
+import { CommandPalette, Haptics } from "@components/misc";
+// biome-ignore lint/style/useImportType: also rendered in the template
+import { BaseHead } from "@components/seo";
+import Clock from "@components/site/clock.astro";
+import Scrim from "@components/site/scrim.astro";
+import { AUTHOR_EMAIL, socialLinks } from "@data/index";
+import type { ComponentProps } from "astro/types";
+
+type Props = ComponentProps<typeof BaseHead> & {
+	section?: "writings" | "thoughts";
+};
+
+const { section, ...head } = Astro.props;
+
+const sections = [
+	{ id: "writings", label: "Writing" },
+	{ id: "thoughts", label: "Thoughts" },
+];
+const elsewhere = socialLinks.filter((link) => link.me);
+---
+
+<!doctype html>
+<html lang='en'>
+	<head>
+		<BaseHead {...head} />
+	</head>
+
+	<body class='site'>
+		<aside class='flex flex-col lg:sticky lg:self-start lg:top-(--pad) lg:h-[calc(100dvh_-_2*var(--pad))]'>
+			<header class='flex justify-between'>
+				<p>
+					<a href='/'>Sanju Sivalingam</a><br />
+					<span class='dim'>Chennai, India<span class='mx-[.45em]'>·</span><Clock /></span>
+				</p>
+				<p class='text-right'>
+					<a href={`mailto:${AUTHOR_EMAIL}`}>Say hi</a><br />
+					<a class='dim' href='https://cal.com/imsanju/15min' target='_blank' rel='noopener'>Calendar</a>
+				</p>
+			</header>
+
+			<div class='mt-[76px] max-w-[375px] space-y-[22px]'>
+				<p>What started as an interest in computers somehow became a career in design, engineering and AI.</p>
+				<p class='dim'>Never had a five-year plan.<br />Never stuck to one thing.<br />Still curious about everything.</p>
+				<p>So far, so good.<br /><span class='dim'>ThisUX, AGI &amp; DunSocial</span></p>
+				<p>
+					I also write.
+					{sections.map(({ id, label }) => (
+						<><br /><a class='dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
+					))}
+				</p>
+			</div>
+
+			<p class='mt-auto pt-16'>
+				Elsewhere.
+				{elsewhere.map((link) => (
+					<><br /><a class='dim' href={link.url} target='_blank' rel='me noopener'>{link.name}</a></>
+				))}
+			</p>
+		</aside>
+
+		<main>
+			<slot />
+		</main>
+
+		<Scrim />
+		<CommandPalette />
+		<Haptics />
+	</body>
+</html>
+
+<style is:global>
+	.site {
+		--pad: 24px;
+		--aside: 100%;
+		--gap: 64px;
+		display: grid;
+		gap: var(--gap);
+		padding: var(--pad) var(--pad) 64px;
+		font-size: 17px;
+		font-weight: 400;
+		line-height: 1.55;
+		letter-spacing: -0.005em;
+		text-transform: none;
+	}
+
+	@media (min-width: 1024px) {
+		.site {
+			--pad: 64px;
+			--aside: 388px;
+			--gap: 82px;
+			grid-template-columns: var(--aside) 1fr;
+		}
+	}
+
+	.site .dim {
+		color: var(--color-text-muted);
+		transition: color 0.2s;
+	}
+
+	.site a.dim:hover,
+	.site a[aria-current] {
+		color: var(--color-text);
+	}
+</style>

@@ -95,28 +95,109 @@ export const products = [
 export const socialLinks = [
 	{
 		label: "@x",
+		name: "X",
 		url: "https://x.com/spikeysanju",
 		me: true,
 	},
 	{
 		label: "email",
+		name: "Email",
 		url: `mailto:${AUTHOR_EMAIL}`,
 		me: false,
 	},
 	{
 		label: "github",
+		name: "GitHub",
 		url: "https://github.com/spikeysanju",
 		me: true,
 	},
 	{
 		label: "linkedin",
+		name: "LinkedIn",
 		url: "https://www.linkedin.com/in/imsanju",
 		me: true,
 	},
 	{
 		label: "instagram",
+		name: "Instagram",
 		url: "https://instagram.com/imspikeysanju",
 		me: true,
+	},
+];
+
+/** home grid: each card is a coloured paper poster linking out */
+export const works = [
+	{
+		name: "ThisUX",
+		poster: "ThisUX",
+		outcome: "Design & engineering studio",
+		url: "https://thisux.com",
+		bg: "#111",
+		fg: "#fff",
+	},
+	{
+		name: "Dukoi",
+		poster: "Dukoi",
+		outcome: "Turns an old phone into a server",
+		url: "https://dukoi.com",
+		bg: "#ff5a1f",
+		fg: "#fff",
+	},
+	{
+		name: "DroidClaw",
+		poster: "Droid\nClaw",
+		outcome: "An agent that uses Android",
+		url: "https://droidclaw.ai",
+		bg: "#1a9e55",
+		fg: "#fff",
+	},
+	{
+		name: "DunSocial",
+		poster: "Dun\nSocial",
+		outcome: "An agent that runs your socials",
+		url: "https://dunsocial.com",
+		bg: "#2b59ff",
+		fg: "#fff",
+	},
+	{
+		name: "SvelteDnD",
+		poster: "Svelte\nDnD",
+		outcome: "Drag and drop for Svelte",
+		url: "https://github.com/thisuxhq/sveltednd",
+		bg: "#e8e2d4",
+		fg: "#111",
+	},
+	{
+		name: "SticAI",
+		poster: "SticAI",
+		outcome: "Small AI tools for everyday tasks",
+		url: "https://sticai.com",
+		bg: "#ffcc00",
+		fg: "#111",
+	},
+	{
+		name: "unitedby.ai",
+		poster: "united\nby.ai",
+		outcome: "A community building with AI",
+		url: "https://unitedby.ai",
+		bg: "#6b4dff",
+		fg: "#fff",
+	},
+	{
+		name: "Fli",
+		poster: "Fli",
+		outcome: "Open-source short links",
+		url: "https://github.com/thisuxhq/fli.so",
+		bg: "#00a99d",
+		fg: "#fff",
+	},
+	{
+		name: "Sanju",
+		poster: "Sanju",
+		outcome: "The site you’re on, open source",
+		url: "https://github.com/Spikeysanju/sanju.sh",
+		bg: "#d7263d",
+		fg: "#fff",
 	},
 ];
 

@@ -1,0 +1,155 @@
+---
+// a coloured paper poster. grain, fibres, light, shade and folds come from a
+// seeded random, so every poster looks a little different but never changes.
+interface Props {
+	name: string;
+	poster: string;
+	outcome: string;
+	url: string;
+	bg: string;
+	fg: string;
+	seed: number;
+}
+
+const { name, poster, outcome, url, bg, fg, seed } = Astro.props;
+
+let state = seed * 7919 + 13;
+const rand = () => {
+	state = (state * 16807) % 2147483647;
+	return (state - 1) / 2147483646;
+};
+const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
+const px = (max: number) => `${Math.round(rand() * max)}px`;
+const crease = (angle: number) => {
+	const at = 35 + rand() * 30;
+	const dark = (rand() * 0.03 + 0.02).toFixed(3);
+	const light = (rand() * 0.06 + 0.03).toFixed(3);
+	return `linear-gradient(${angle}deg, transparent ${
+		at - 3
+	}%, rgba(0,0,0,${dark}) ${at - 0.2}%, rgba(255,255,255,${light}) ${
+		at + 0.4
+	}%, transparent ${at + 3}%)`;
+};
+
+// 0 vertical fold, 1 horizontal, 2 both, 3 slanted, 4 flat
+const kind = Math.floor(rand() * 5);
+const folds = [
+	[crease(90)],
+	[crease(0)],
+	[crease(90), crease(0)],
+	[crease(80 + rand() * 20)],
+	[],
+][kind];
+
+const paper = {
+	background: bg,
+	color: fg,
+	"--fold": folds[0] ?? "none",
+	"--fold2": folds[1] ?? "none",
+	"--lx": pct(rand() * 0.9),
+	"--ly": pct(rand() * 0.5),
+	"--la": (0.1 + rand() * 0.2).toFixed(2),
+	"--lw": pct(0.8 + rand() * 0.8),
+	"--lh": pct(0.6 + rand() * 0.6),
+	"--sx": pct(0.3 + rand() * 0.7),
+	"--sy": pct(0.6 + rand() * 0.5),
+	"--sa": (0.06 + rand() * 0.16).toFixed(2),
+	"--bx": pct(rand()),
+	"--by": pct(rand()),
+	"--ba": (rand() * 0.07).toFixed(3),
+	"--gx": px(240),
+	"--gy": px(240),
+	"--fx": px(300),
+	"--fy": px(300),
+	"--fs": `${Math.round(200 + rand() * 220)}px`,
+	"--go": (0.22 + rand() * 0.2).toFixed(2),
+};
+---
+
+<a class='group block' href={url} target='_blank' rel='noopener'>
+	<div class='paper' style={paper}>
+		<h2>{poster}</h2>
+		<p>{outcome}</p>
+	</div>
+	<div class='mt-5 flex justify-between'>
+		<span>{name}</span>
+		<span class='dim group-hover:text-(--color-text)'>Visit<span class='ml-3.5'>↗</span></span>
+	</div>
+</a>
+
+<style>
+	.paper {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		display: grid;
+		align-content: space-between;
+		aspect-ratio: 248 / 303;
+		padding: 22px;
+		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	a:hover .paper {
+		transform: translateY(-4px);
+	}
+
+	.paper > * {
+		position: relative;
+		z-index: 2;
+		margin: 0;
+	}
+
+	/* grain and fibres */
+	.paper::before,
+	.paper::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	.paper::before {
+		background:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+				var(--gx) var(--gy) / 240px,
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")
+				var(--fx) var(--fy) / var(--fs);
+		mix-blend-mode: overlay;
+		opacity: var(--go);
+	}
+
+	/* folds, light, shade and a faint blotch */
+	.paper::after {
+		background:
+			var(--fold),
+			var(--fold2),
+			radial-gradient(var(--lw) var(--lh) at var(--lx) var(--ly), rgba(255, 255, 255, var(--la)), transparent 55%),
+			radial-gradient(130% 100% at var(--sx) var(--sy), rgba(0, 0, 0, var(--sa)), transparent 60%),
+			radial-gradient(40% 30% at var(--bx) var(--by), rgba(0, 0, 0, var(--ba)), transparent 70%);
+		box-shadow:
+			inset 0 0 0 1px rgba(0, 0, 0, 0.05),
+			inset 0 0 22px rgba(0, 0, 0, 0.06);
+	}
+
+	h2 {
+		font-size: 46px;
+		line-height: 0.95;
+		letter-spacing: -0.04em;
+		font-weight: 500;
+		white-space: pre-line;
+		text-shadow: 0 0 0.5px currentColor;
+	}
+
+	p {
+		font-size: 13px;
+		opacity: 0.75;
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.paper {
+			transition: none;
+		}
+	}
+</style>
