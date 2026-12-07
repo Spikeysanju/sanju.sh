@@ -1,41 +1,41 @@
 ---
-title: "nixpacks is godsent"
-description: "nixpacks builds docker images for your projects without any config. no more dockerfile headaches or build debugging. it just works."
+title: "Nixpacks is godsent"
+description: "Nixpacks builds Docker images for your projects without any config. No more Dockerfile headaches or build debugging. It just works."
 pubDate: 'Aug 30 2025'
 updatedDate: 'Aug 30 2025'
 ---
 
-i get excited about new tech all the time, but nixpacks actually changed how i work with containers.
+I get excited about new tech all the time, but Nixpacks actually changed how I work with containers.
 
-for years i wrote dockerfiles by hand for every project. figuring out dependencies, setting up build steps, fixing cache problems at the worst possible time. every new project meant a fresh dockerfile from scratch. and running a few apps in one repo was a nightmare.
+For years I wrote Dockerfiles by hand for every project. Figuring out dependencies, setting up build steps, fixing cache problems at the worst possible time. Every new project meant a fresh Dockerfile from scratch. And running a few apps in one repo was a nightmare.
 
-last week i finally tried nixpacks. it's so good.
+Last week I finally tried Nixpacks. It's so good.
 
-## what is nixpacks?
+## What is Nixpacks?
 
-it builds docker images for your project without you writing a dockerfile. it looks at your code, figures out what you're using and makes the right image for you.
+It builds Docker images for your project without you writing a Dockerfile. It looks at your code, figures out what you're using and makes the right image for you.
 
-## how i used it
+## How I used it
 
-setup was super simple. i pointed it at my code and ran this.
+Setup was super simple. I pointed it at my code and ran this.
 
 ```bash
 nixpacks build . --name duntasks
 ```
 
-that's it. no dockerfile, no dependency config, no build problems to fix.
+That's it. No Dockerfile, no dependency config, no build problems to fix.
 
-it saw i was on node.js, picked up the right packages, ran install and build, and gave me an image that worked. that easy.
+It saw I was on Node.js, picked up the right packages, ran install and build, and gave me an image that worked. That easy.
 
-## the plan command is brilliant
+## The plan command is brilliant
 
-what got me was how transparent it is. before building anything, you can see exactly what it's going to do.
+What got me was how transparent it is. Before building anything, you can see exactly what it's going to do.
 
 ```bash
 nixpacks plan . 
 ```
 
-this printed the full build plan. here's what it gave me for my personal site.
+This printed the full build plan. Here's what it gave me for my personal site.
 
 ```bash
 {
@@ -93,33 +93,33 @@ this printed the full build plan. here's what it gave me for my personal site.
 }
 ```
 
-every step is right there. setup, install, build, start. no surprises, nothing hidden.
+Every step is right there. Setup, install, build, start. No surprises, nothing hidden.
 
-## monorepos
+## Monorepos
 
-this is where it really shines. i've got a client app and a server app in one repo, which usually means juggling two dockerfiles and keeping them in sync.
+This is where it really shines. I've got a client app and a server app in one repo, which usually means juggling two Dockerfiles and keeping them in sync.
 
-with nixpacks it's two commands.
+With Nixpacks it's two commands.
 
 ```bash
 nixpacks build apps/client --name web
 nixpacks build apps/server --name api
 ```
 
-two separate images, each built for what it needs. no copying config around, nothing to keep in sync.
+Two separate images, each built for what it needs. No copying config around, nothing to keep in sync.
 
-## my take
+## My take
 
-nixpacks fixed problems i didn't even know i had. no more dockerfile headaches, no more build debugging, no more "works on my machine".
+Nixpacks fixed problems I didn't even know I had. No more Dockerfile headaches, no more build debugging, no more "works on my machine".
 
-now i get to focus on what matters. shipping faster, building pocs, helping teams move. it just works. that's all i wanted.
+Now I get to focus on what matters. Shipping faster, building POCs, helping teams move. It just works. That's all I wanted.
 
 import { EndCTA } from "@components/cta";
 
 <EndCTA
-	title={`feeling stuck? we help businesses grow with design and development. let's chat.`}
-	cta_label='book a call'
+	title={`Feeling stuck? We help businesses grow with design and development. Let's chat.`}
+	cta_label='Book a call'
 	bg_colour='yellow'
 />
 
-**p.s.** follow me on [x](https://x.com/spikeysanju). i document my journey as a designer, developer and founder.
+**P.S.** follow me on [X](https://x.com/spikeysanju). I document my journey as a designer, developer and founder.

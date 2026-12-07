@@ -1,6 +1,6 @@
 ---
-title: "micro models > slms > llms"
-description: "you don't need 70b params to tap a button on a phone. for mobile agents, smaller is smarter."
+title: "Micro models > SLMs > LLMs"
+description: "You don't need 70B params to tap a button on a phone. For mobile agents, smaller is smarter."
 category: "ai"
 showTldr: true
 pubDate: "Mar 02 2026"
@@ -10,59 +10,59 @@ readingTime: 2
 
 import { Sidenote } from "@components/interactive";
 
-let's talk about running ai on phones.
+Let's talk about running AI on phones.
 
-everyone's obsessed with making models bigger. more parameters, more data, more gpu. but for mobile agents, the ones that actually do stuff on your phone, bigger is the wrong direction entirely.
+Everyone's obsessed with making models bigger. More parameters, more data, more GPU. But for mobile agents, the ones that actually do stuff on your phone, bigger is the wrong direction entirely.
 
-## the numbers
+## The numbers
 
-| | micro models | SLMs | LLMs |
+| | Micro models | SLMs | LLMs |
 |---|---|---|---|
-| **size** | ~80MB | ~2GB | ~40GB |
-| **cost** | $0/action | $0.01/action | $0.03/action |
-| **runs on** | on device | on device (barely) | cloud only |
+| **Size** | ~80MB | ~2GB | ~40GB |
+| **Cost** | $0/action | $0.01/action | $0.03/action |
+| **Runs on** | On device | On device (barely) | Cloud only |
 
-a micro model fits in your phone's ram the way a photo does. an LLM needs a data center.
+A micro model fits in your phone's RAM the way a photo does. An LLM needs a data center.
 
-## why send it to the cloud
+## Why send it to the cloud
 
-every time your phone agent hits a cloud api, that's latency. that's a network dependency. that's a privacy question. that's a cost.
+Every time your phone agent hits a cloud API, that's latency. That's a network dependency. That's a privacy question. That's a cost.
 
-tap a button. 200ms round trip to a server. open an app. another 200ms. scroll down. another one. chain five actions together and you're waiting a full second just for the model to think<Sidenote id="2">and that's assuming good connectivity. on spotty networks or in regions with high latency to cloud providers, it's even worse.</Sidenote>. on someone else's computer.
+Tap a button. 200ms round trip to a server. Open an app. Another 200ms. Scroll down. Another one. Chain five actions together and you're waiting a full second just for the model to think<Sidenote id="2">And that's assuming good connectivity. On spotty networks or in regions with high latency to cloud providers, it's even worse.</Sidenote>. On someone else's computer.
 
-micro models run locally. zero latency. zero cost. zero privacy concerns. the action happens before your finger leaves the screen.
+Micro models run locally. Zero latency. Zero cost. Zero privacy concerns. The action happens before your finger leaves the screen.
 
-## tapping a button doesn't need 70B params
+## Tapping a button doesn't need 70B params
 
-here's what mobile agents actually do most of the time. tap a button. type some text. scroll to an element. switch apps. read what's on screen.
+Here's what mobile agents actually do most of the time. Tap a button. Type some text. Scroll to an element. Switch apps. Read what's on screen.
 
-that's it. pattern matching. spatial reasoning on a 6-inch screen. you don't need a model that can write poetry and debate philosophy to find a button and tap it.
+That's it. Pattern matching. Spatial reasoning on a 6-inch screen. You don't need a model that can write poetry and debate philosophy to find a button and tap it.
 
-a 50M parameter model trained specifically on mobile ui interactions will outperform a 70B general model at these tasks<Sidenote id="3">we've seen this pattern before. specialized small models beat general large models in vision, speech, and translation. mobile ui is next.</Sidenote>. every time. because it's built for exactly this.
+A 50M parameter model trained specifically on mobile UI interactions will outperform a 70B general model at these tasks<Sidenote id="3">We've seen this pattern before. Specialized small models beat general large models in vision, speech, and translation. Mobile UI is next.</Sidenote>. Every time. Because it's built for exactly this.
 
-## app-specific micro models
+## App-specific micro models
 
-the future of mobile agents isn't one massive model doing everything. it's a swarm of tiny models, each trained for a specific app<Sidenote id="1">i'm actively working on this. app-specific micro models trained to take decisions and perform actions for individual apps. paper coming soon.</Sidenote>.
+The future of mobile agents isn't one massive model doing everything. It's a swarm of tiny models, each trained for a specific app<Sidenote id="1">I'm actively working on this. App-specific micro models trained to take decisions and perform actions for individual apps. Paper coming soon.</Sidenote>.
 
-think about it. every app has its own ui patterns, its own flows, its own quirks. a model trained specifically on whatsapp knows exactly where the send button is, how to navigate chats, how to handle media. a model trained on instagram knows stories, reels, dms, the whole layout.
+Think about it. Every app has its own UI patterns, its own flows, its own quirks. A model trained specifically on WhatsApp knows exactly where the send button is, how to navigate chats, how to handle media. A model trained on Instagram knows stories, reels, DMs, the whole layout.
 
-you don't need one giant brain that kinda knows every app. you need a tiny brain that deeply knows one app. train it on that app's screens, actions, and flows. 50M params. under 100MB. runs instantly on device.
+You don't need one giant brain that kinda knows every app. You need a tiny brain that deeply knows one app. Train it on that app's screens, actions, and flows. 50M params. Under 100MB. Runs instantly on device.
 
-swap models based on which app is open. that's it.
+Swap models based on which app is open. That's it.
 
-## the real bottleneck was never intelligence
+## The real bottleneck was never intelligence
 
-it was latency. cost. battery. privacy.
+It was latency. Cost. Battery. Privacy.
 
-micro models solve all four at once.
+Micro models solve all four at once.
 
-for mobile agents, this isn't even a debate.
+For mobile agents, this isn't even a debate.
 
 import { EndCTA } from "@components/cta";
 
 <EndCTA
-  title="we built droidclaw. turn old phones into ai agents. give it a goal in plain english, it reads the screen, taps, types, and gets it done."
-  cta_label="check out droidclaw"
+  title="We built DroidClaw. Turn old phones into AI agents. Give it a goal in plain English, it reads the screen, taps, types, and gets it done."
+  cta_label="Check out DroidClaw"
   bg_colour="orange"
   link="https://droidclaw.ai"
 />

@@ -1,62 +1,62 @@
 ---
-title: "less"
-description: "i looked at my site and felt it had too much. the fix wasn't adding something new. it was taking things away."
+title: "Less"
+description: "I looked at my site and felt it had too much. The fix wasn't adding something new. It was taking things away."
 pubDate: 'Feb 15 2026'
 readingTime: 2
 ---
 
-so i've been going through my site lately and just... removing stuff.
+So I've been going through my site lately and just... Removing stuff.
 
-it started when i looked at the whole thing and felt like there was too much going on. sections i wasn't using, urls that were way too long, fonts loaded from google's servers. none of it was intentional. it just piled up over time. so instead of adding more, i started deleting.
+It started when I looked at the whole thing and felt like there was too much going on. Sections I wasn't using, URLs that were way too long, fonts loaded from Google's servers. None of it was intentional. It just piled up over time. So instead of adding more, I started deleting.
 
-**i killed the ships section entirely.**
+**I killed the ships section entirely.**
 
-i had this whole section called "ships" where i logged things i shipped. product updates, side projects, little wins. six posts total. i was pretty excited about it when i built it.
+I had this whole section called "ships" where I logged things I shipped. Product updates, side projects, little wins. Six posts total. I was pretty excited about it when I built it.
 
 <blockquote class="twitter-tweet"><p lang="en" dir="ltr">I track how many ships I build each month on <a href="https://t.co/6TY7gKMHvo">https://t.co/6TY7gKMHvo</a>. It&#39;s like a log of your ship-building progress 💿 <a href="https://t.co/UfaKil9Ksm">pic.twitter.com/UfaKil9Ksm</a></p>&mdash; Sanju (@spikeysanju) <a href="https://twitter.com/spikeysanju/status/1792267924121805059?ref_src=twsrc%5Etfw">May 19, 2024</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
-but when i actually went back and read the posts, they were basically nothing. a tweet embed, a paragraph, a call-to-action at the bottom. the projects already speak for themselves, they don't need a blog post saying "hey i made this." so i removed everything. the posts, the layout, the listing page, the sitemap entry, the accent color tokens. all of it. and honestly, nothing was lost.
+But when I actually went back and read the posts, they were basically nothing. A tweet embed, a paragraph, a call-to-action at the bottom. The projects already speak for themselves, they don't need a blog post saying "hey I made this." So I removed everything. The posts, the layout, the listing page, the sitemap entry, the accent color tokens. All of it. And honestly, nothing was lost.
 
-**i shortened every single url.**
+**I shortened every single URL.**
 
-my urls were ridiculous. stuff like `/writings/building-side-projects` and `/thoughts/stop-asking-for-design-feedback`. try saying that out loud to someone.
+My URLs were ridiculous. Stuff like `/writings/building-side-projects` and `/thoughts/stop-asking-for-design-feedback`. Try saying that out loud to someone.
 
-so i went through every content file and renamed them.
+So I went through every content file and renamed them.
 
 - `building-side-projects` → `side-projects`
 - `stop-asking-for-design-feedback` → `design-feedback`
 - `sanju's-internet-space` → `internet-space`
 
-then i flattened the routes completely. instead of `/writings/side-projects`, it's just `sanju.sh/side-projects` now<Sidenote id="3">one catch-all `[...slug].astro` route replaced three separate page files. less code, same result.</Sidenote>.
+Then I flattened the routes completely. Instead of `/writings/side-projects`, it's just `sanju.sh/side-projects` now<Sidenote id="3">One catch-all `[...slug].astro` route replaced three separate page files. Less code, same result.</Sidenote>.
 
-if you can't type a url from memory, it's too long.
+If you can't type a URL from memory, it's too long.
 
-**i switched to a self-hosted font.**
+**I switched to a self-hosted font.**
 
-the site was loading google sans from google's cdn on every page. worked fine, but it always bothered me that something as basic as my typeface depended on someone else's server<Sidenote id="2">every page load was making a request to fonts.googleapis.com. that's a dns lookup, a connection, and a render-blocking download you don't control.</Sidenote>. so i switched to uncut sans. self-hosted, four weights (regular, medium, semibold, bold), woff2 with woff fallback. no external requests. the font loads from the same place as everything else.
+The site was loading Google Sans from Google's CDN on every page. Worked fine, but it always bothered me that something as basic as my typeface depended on someone else's server<Sidenote id="2">Every page load was making a request to fonts.googleapis.com. That's a DNS lookup, a connection, and a render-blocking download you don't control.</Sidenote>. So I switched to Uncut Sans. Self-hosted, four weights (regular, medium, semibold, bold), WOFF2 with WOFF fallback. No external requests. The font loads from the same place as everything else.
 
-**i built og images from scratch.**
+**I built OG images from scratch.**
 
-this one was fun and painful. i wanted every post to get its own og card when you share it. the title on a dark background, an accent color based on the section (orange for writings, red for thoughts), and "sanju.sh" in the corner. all generated dynamically on the edge.
+This one was fun and painful. I wanted every post to get its own OG card when you share it. The title on a dark background, an accent color based on the section (orange for writings, red for thoughts), and "sanju.sh" in the corner. All generated dynamically on the edge.
 
-first attempt used satori to turn jsx into svg, then resvg to make it a png. worked perfectly on my machine. completely broke on cloudflare workers<Sidenote id="1">satori uses yoga-layout under the hood, which does dynamic wasm compilation at runtime. cloudflare workers block that entirely.</Sidenote>. so i threw out satori and wrote the svg as a raw string template. word wrapping with tspan elements, a function that estimates character width to figure out line breaks. not pretty code, but it runs anywhere.
+First attempt used Satori to turn JSX into SVG, then resvg to make it a PNG. Worked perfectly on my machine. Completely broke on Cloudflare Workers<Sidenote id="1">Satori uses yoga-layout under the hood, which does dynamic Wasm compilation at runtime. Cloudflare Workers block that entirely.</Sidenote>. So I threw out Satori and wrote the SVG as a raw string template. Word wrapping with tspan elements, a function that estimates character width to figure out line breaks. Not pretty code, but it runs anywhere.
 
-then the text wouldn't show up. turned out cloudflare workers need wasm pre-compiled at build time, so i switched to a static `?module` import for the resvg binary<Sidenote id="4">cloudflare workers don't allow dynamic `WebAssembly.instantiate()`. you have to import the `.wasm` file statically so it's bundled at build time.</Sidenote>. then the text still wouldn't render because i was loading a woff font and resvg wanted woff2. switched the format. finally worked.
+Then the text wouldn't show up. Turned out Cloudflare Workers need Wasm pre-compiled at build time, so I switched to a static `?module` import for the resvg binary<Sidenote id="4">Cloudflare Workers don't allow dynamic `WebAssembly.instantiate()`. You have to import the `.wasm` file statically so it's bundled at build time.</Sidenote>. Then the text still wouldn't render because I was loading a WOFF font and resvg wanted WOFF2. Switched the format. Finally worked.
 
-four commits and three rewrites for a png with some words on it. but now every post gets a branded card, cached for a week, generated on the edge, zero external services.
+Four commits and three rewrites for a PNG with some words on it. But now every post gets a branded card, cached for a week, generated on the edge, zero external services.
 
-**i made page titles quieter.**
+**I made page titles quieter.**
 
-they used to be long. the section, my name, my role, all crammed into one tab. now it's just "writings | sanju". short enough to actually read in a browser tab.
+They used to be long. The section, my name, my role, all crammed into one tab. Now it's just "writings | Sanju". Short enough to actually read in a browser tab.
 
-**none of this added new features.** the site does exactly what it did before. it shows writings, shows thoughts, tells you who i am. but everything that's still here is here because i decided to keep it. not because a template put it there.
+**None of this added new features.** the site does exactly what it did before. It shows writings, shows thoughts, tells you who I am. But everything that's still here is here because I decided to keep it. Not because a template put it there.
 
 import { Sidenote } from "@components/interactive";
 import { EndCTA } from "@components/cta";
 
 <EndCTA
-	title="i'm building dunsocial. an ai-native social media agent that writes, schedules, and publishes for you."
-	cta_label="try dunsocial"
+	title="I'm building DunSocial. An ai-native social media agent that writes, schedules, and publishes for you."
+	cta_label="Try DunSocial"
 	bg_colour="orange"
 	link="https://dunsocial.com"
 />

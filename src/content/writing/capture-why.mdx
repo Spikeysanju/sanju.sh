@@ -1,85 +1,85 @@
 ---
-title: "capture the why"
-description: "we capture what happened everywhere. but ask 'why did we do that?' six months later and everyone's scrambling. the solution is embarrassingly simple."
+title: "Capture the why"
+description: "We capture what happened everywhere. But ask 'why did we do that?' six months later and everyone's scrambling. The solution is embarrassingly simple."
 pubDate: 'Dec 26 2025'
 readingTime: 3
 ---
 
 import { DecisionToggle, FlipCards, DecisionForm, AgentSimulation, CommitCompare, Sidenote } from "@components/interactive";
 
-there's a lot of noise right now about **"decision traces"** and **"context graphs."** fancy words for a simple problem we've ignored for years.
+There's a lot of noise right now about **"decision traces"** and **"context graphs."** fancy words for a simple problem we've ignored for years.
 
-we don't need new infrastructure. we've just been lazy.
+We don't need new infrastructure. We've just been lazy.
 
 <DecisionToggle />
 
-## the problem is embarrassingly simple
+## The problem is embarrassingly simple
 
-every tool we use captures what happened. activity logs, audit trails, version history. we're drowning in **"what"**.
+Every tool we use captures what happened. Activity logs, audit trails, version history. We're drowning in **"what"**.
 
-but ask **"why the hell did we do that?"** six months later and everyone's digging through slack threads, pinging people who left the company, and rebuilding context from memory.
+But ask **"why the hell did we do that?"** six months later and everyone's digging through Slack threads, pinging people who left the company, and rebuilding context from memory.
 
-the info was there. at the moment of the decision someone knew
+The info was there. At the moment of the decision someone knew
 
-- why this approach won
-- what other options got shot down
-- who said yes
-- which past decision made it okay
+- Why this approach won
+- What other options got shot down
+- Who said yes
+- Which past decision made it okay
 
-we just didn't save it. not because we couldn't. because nobody asked us to.
+We just didn't save it. Not because we couldn't. Because nobody asked us to.
 
-## we already solved this for code
+## We already solved this for code
 
-engineers figured this out 20 years ago.
+Engineers figured this out 20 years ago.
 
-git commit + pr description + linked issue = a decision trace for code<Sidenote id="1">this is why good commit messages matter. `fix bug` tells you nothing. `fix: skip retry on 401 because upstream returns stale tokens` tells you everything.</Sidenote>.
+Git commit + PR description + linked issue = a decision trace for code<Sidenote id="1">This is why good commit messages matter. `fix bug` tells you nothing. `fix: skip retry on 401 because upstream returns stale tokens` tells you everything.</Sidenote>.
 
 <CommitCompare />
 
-engineers who've been burned treat commit messages like docs. nobody forces them. they've just asked **"wait, why did we write it this way?"** one too many times.
+Engineers who've been burned treat commit messages like docs. Nobody forces them. They've just asked **"wait, why did we write it this way?"** one too many times.
 
-the code doesn't change. the context around it does.
+The code doesn't change. The context around it does.
 
-## now do the same everywhere else
+## Now do the same everywhere else
 
 <FlipCards />
 
-same pattern. just outside of code.
+Same pattern. Just outside of code.
 
-## so why hasn't this happened?
+## So why hasn't this happened?
 
-two reasons.
+Two reasons.
 
-friction. in the moment nobody wants to fill in a **"reason"** field. they're busy. they'll do it later<Sidenote id="2">same reason people skip writing tests. the cost feels high now and the payoff feels far away. until it isn't.</Sidenote>. they never do.
+Friction. In the moment nobody wants to fill in a **"reason"** field. They're busy. They'll do it later<Sidenote id="2">Same reason people skip writing tests. The cost feels high now and the payoff feels far away. Until it isn't.</Sidenote>. They never do.
 
-incentives. activity logs are easy to build. tick the compliance box and ship it. decision traces take effort. you actually have to think.
+Incentives. Activity logs are easy to build. Tick the compliance box and ship it. Decision traces take effort. You actually have to think.
 
-## what changes now
+## What changes now
 
-ai agents fix both.
+AI agents fix both.
 
 <AgentSimulation />
 
-**no more friction.** the agent is already doing the work. it pulled data from 5 places, weighed the options, got approval. writing down why is one more line. zero extra effort.
+**No more friction.** the agent is already doing the work. It pulled data from 5 places, weighed the options, got approval. Writing down why is one more line. Zero extra effort.
 
-**the incentives finally line up.** agents need past decisions to get smarter<Sidenote id="3">this is basically learning from human decisions. every "why" you capture becomes a signal for better choices later.</Sidenote>. if you never saved why an exception was made, the agent can't learn when to make one. bad data in, bad decisions out.
+**The incentives finally line up.** agents need past decisions to get smarter<Sidenote id="3">This is basically learning from human decisions. Every "why" you capture becomes a signal for better choices later.</Sidenote>. If you never saved why an exception was made, the agent can't learn when to make one. Bad data in, bad decisions out.
 
-if you're building agents, you get to pick. capture the why from day one, or end up with another pile of useless logs.
+If you're building agents, you get to pick. Capture the why from day one, or end up with another pile of useless logs.
 
-## the moat isn't the graph. it's the habit.
+## The moat isn't the graph. It's the habit.
 
-you don't need fancy infrastructure to start. just save three things with every action
+You don't need fancy infrastructure to start. Just save three things with every action
 
-- what happened
-- why
-- who approved it
+- What happened
+- Why
+- Who approved it
 
 <DecisionForm />
 
-a text field works. a simple schema works. the value isn't in the architecture. it's in having the data at all.
+A text field works. A simple schema works. The value isn't in the architecture. It's in having the data at all.
 
-six months from now someone will ask **"why did we decide this?"** and you'll either have an answer or you won't.
+Six months from now someone will ask **"why did we decide this?"** and you'll either have an answer or you won't.
 
-> just give a shit about capturing the why.
+> Just give a shit about capturing the why.
 >
-> that's it. that's the whole thing.
+> That's it. That's the whole thing.

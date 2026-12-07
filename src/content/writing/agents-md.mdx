@@ -1,6 +1,6 @@
 ---
-title: "why agents.md keeps growing"
-description: "i kept adding rules and never felt safe deleting any of them. turns out that's a named problem, and the fix is a comment."
+title: "Why agents.md keeps growing"
+description: "I kept adding rules and never felt safe deleting any of them. Turns out that's a named problem, and the fix is a comment."
 pubDate: 'Sep 4 2026'
 readingTime: 2
 ---
@@ -8,33 +8,33 @@ readingTime: 2
 import { Highlight, RuleComment, Sidenote } from "@components/interactive";
 import { EndCTA } from "@components/cta";
 
-so i've been watching my `AGENTS.md` get longer.
+So I've been watching my `AGENTS.md` get longer.
 
-not in a dramatic way. just one more line. then another. "don't do this." "always do that." after a few weeks you open the file and it feels heavy. and the weird part is you can't delete anything. because you don't remember why it's there. and deleting it feels like it might break the agent.
+Not in a dramatic way. Just one more line. Then another. "Don't do this." "Always do that." After a few weeks you open the file and it feels heavy. And the weird part is you can't delete anything. Because you don't remember why it's there. And deleting it feels like it might break the agent.
 
-that's the whole problem. <Highlight color="yellow">the file grows because deletion feels unsafe</Highlight>, not because every rule is still doing work.
+That's the whole problem. <Highlight color="yellow">The file grows because deletion feels unsafe</Highlight>, not because every rule is still doing work.
 
-quick context. i use a few agent harnesses, so i don't keep a claude-only file. `AGENTS.md` is the one i actually edit. `CLAUDE.md` and the rest just symlink to it.
+Quick context. I use a few agent harnesses, so I don't keep a claude-only file. `AGENTS.md` is the one I actually edit. `CLAUDE.md` and the rest just symlink to it.
 
-## leftover rules confuse the agent
+## Leftover rules confuse the agent
 
-someone measured this. kushal chakrabarti. the paper is [why does claude.md keep growing?](https://arxiv.org/abs/2608.11095) ([alphaxiv](https://www.alphaxiv.org/abs/2608.11095)). extra lines do not sit there quietly. they make the agent worse on the rules that still matter.
+Someone measured this. Kushal Chakrabarti. The paper is [why does claude.md keep growing?](https://arxiv.org/abs/2608.11095) ([alphaXiv](https://www.alphaxiv.org/abs/2608.11095)). Extra lines do not sit there quietly. They make the agent worse on the rules that still matter.
 
-people try to fix it by wiping the file. that looks clean for a week. then it comes back worse.
+People try to fix it by wiping the file. That looks clean for a week. Then it comes back worse.
 
-## the fix is a comment
+## The fix is a comment
 
-we already do this in code. we write comments.
+We already do this in code. We write comments.
 
-the rule tells the agent what to do. a `#` comment tells *you* why. the harness strips the comments before the model runs. the agent never sees the essay. you do. six months later you can decide if the line still earns its place.
+The rule tells the agent what to do. A `#` comment tells *you* why. The harness strips the comments before the model runs. The agent never sees the essay. You do. Six months later you can decide if the line still earns its place.
 
-dummy comments don't work. "added to address a recurring issue" is just noise. write what failed and when it's safe to delete.
+Dummy comments don't work. "Added to address a recurring issue" is just noise. Write what failed and when it's safe to delete.
 
-don't let the agent auto-delete from those comments. they can be wrong. a human still has to look.
+Don't let the agent auto-delete from those comments. They can be wrong. A human still has to look.
 
-## write the why
+## Write the why
 
-if you can't fill this in, don't add the rule.
+If you can't fill this in, don't add the rule.
 
 ```text
 do the thing.
@@ -44,25 +44,25 @@ do the thing.
 # keep unless: when it's safe to delete.
 ```
 
-here's what that looks like when an agent runs `npm` in a bun repo.
+Here's what that looks like when an agent runs `npm` in a Bun repo.
 
 <RuleComment />
 
-don't nuke the file. don't add a rule you can't comment.
+Don't nuke the file. Don't add a rule you can't comment.
 
-and this isn't only `AGENTS.md`. bookmarks. team wikis. house rules. that note that says "we always do it this way" with no date on it. same disease.
+And this isn't only `AGENTS.md`. Bookmarks. Team wikis. House rules. That note that says "we always do it this way" with no date on it. Same disease.
 
-<Sidenote id="1">i already wrote about this instinct in [capture the why](/capture-why). that post is the feeling. this paper is the measurement, plus a template you can actually paste.</Sidenote>
+<Sidenote id="1">I already wrote about this instinct in [Capture the why](/capture-why). That post is the feeling. This paper is the measurement, plus a template you can actually paste.</Sidenote>
 
-> if english is the new code, why don't we have comments yet?
+> If english is the new code, why don't we have comments yet?
 >
-> chakrabarti, section 6
+> Chakrabarti, section 6
 
-the paper is kushal chakrabarti, *why does claude.md keep growing? catastrophic remembering in agentic coding*, 11 aug 2026. [arxiv](https://arxiv.org/abs/2608.11095) · [alphaxiv](https://www.alphaxiv.org/abs/2608.11095)
+The paper is Kushal Chakrabarti, *why does claude.md keep growing? Catastrophic remembering in agentic coding*, 11 aug 2026. [arXiv](https://arxiv.org/abs/2608.11095) · [alphaXiv](https://www.alphaxiv.org/abs/2608.11095)
 
 <EndCTA
-	title="i write about building with agents. follow along if you want the next one."
-	cta_label="follow on x"
+	title="I write about building with agents. Follow along if you want the next one."
+	cta_label="Follow on X"
 	bg_colour="orange"
 	link="https://x.com/spikeysanju"
 />
