@@ -1,36 +1,15 @@
 ---
-import { Header } from "@components/misc";
-import { BaseHead } from "@components/seo";
-import RootLayout from "@layouts/root-layout.astro";
+import SiteLayout from "@layouts/site-layout.astro";
 
 Astro.response.status = 404;
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead
-			title="page not found"
-			description="this page doesn't exist. head home, or browse writings and thoughts."
-			noindex={true}
-		/>
-	</head>
-
-	<RootLayout>
-		<div class="flex flex-col w-full gap-8 max-w-xl">
-			<Header />
-			<div class="flex flex-col gap-4">
-				<p class="type-meta uppercase tracking-wide">404</p>
-				<h1 class="type-page-title">page not found</h1>
-				<p class="type-lede">
-					this url doesn't match anything on the site. it may have moved, or it never existed.
-				</p>
-			</div>
-			<nav aria-label="helpful links" class="flex flex-col gap-3">
-				<a href="/" class="type-body underline underline-offset-2">go home</a>
-				<a href="/writings" class="type-body underline underline-offset-2">read writings</a>
-				<a href="/thoughts" class="type-body underline underline-offset-2">browse thoughts</a>
-			</nav>
-		</div>
-	</RootLayout>
-</html>
+<SiteLayout
+	title='page not found'
+	description="this page doesn't exist. head home, or browse writings and thoughts."
+	noindex>
+	<h1 class='mb-[18px] text-[clamp(36px,5vw,52px)] leading-[1.05] font-medium tracking-[-0.035em]'>
+		Page not found
+	</h1>
+	<p class='dim'>This link doesn't go anywhere. It may have moved, or it never existed.</p>
+</SiteLayout>

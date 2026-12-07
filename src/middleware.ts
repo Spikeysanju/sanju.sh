@@ -5,7 +5,9 @@ import { resolveLegacyPath } from "@utils/legacy-redirects";
 import { markdownPathFor } from "@utils/llms";
 import { absoluteUrl, normalizePath } from "@utils/seo";
 
-const HTML_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
+// browsers always revalidate html, so a deploy shows up on the next click.
+// stale-while-revalidate here made browsers serve the previous design once.
+const HTML_CACHE = "public, max-age=0, must-revalidate, s-maxage=3600";
 const FEED_CACHE = "public, s-maxage=1800, stale-while-revalidate=86400";
 const NO_STORE = "no-store";
 
