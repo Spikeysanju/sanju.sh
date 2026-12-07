@@ -1,254 +1,180 @@
 ---
-import { Header } from "@components/misc";
-import { BaseHead } from "@components/seo";
 import { AUTHOR_IMAGE, AUTHOR_NAME, products, socialLinks } from "@data/index";
-import RootLayout from "@layouts/root-layout.astro";
+import SiteLayout from "@layouts/site-layout.astro";
 import { absoluteUrl, profilePageJsonLd } from "@utils/seo";
 
 const currentProjects = products.filter((p) => p.name !== "ThisUX");
 
 const pageUrl = absoluteUrl("/me");
-const pageTitle = "about sanju sivalingam";
+const pageTitle = "About Sanju Sivalingam";
 const pageDescription =
-	"sanju sivalingam — designer, founder of thisux, and builder of products that work.";
+	"I'm Sanju, a designer and founder. I run ThisUX and build products that actually work.";
 const jsonLd = profilePageJsonLd({
 	url: pageUrl,
-	name: `${AUTHOR_NAME} — about`,
+	name: `${AUTHOR_NAME}, about`,
 	description: pageDescription,
 	imageOrigin: Astro.url,
 });
+
+const link = "underline decoration-(--ds-gray-500) underline-offset-3";
 ---
 
-<!doctype html>
-<html lang='en'>
-	<head>
-		<BaseHead
-			title={pageTitle}
-			description={pageDescription}
-			jsonLd={jsonLd}
-		/>
-	</head>
-
-	<RootLayout>
-		<div
-			id='og-page'
-			class='flex flex-col w-full gap-12 max-w-xl lowercase'>
-			<Header />
-			
-			<!-- Hero Section -->
-			<div
-				id='hero'
-				class='flex flex-col gap-6'>
-				<div class='flex flex-col sm:flex-row items-start sm:items-center gap-6'>
-					<div class='relative group'>
-						<img
-							id='headshot-image'
-							src={AUTHOR_IMAGE}
-							alt='Sanju Sivalingam headshot'
-							width='160'
-							height='160'
-							fetchpriority='high'
-							decoding='async'
-							class='w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-2 border-white flex-shrink-0 transition-opacity duration-300 group-hover:opacity-75'
-						/>
-						<button
-							id='download-headshot'
-							class='absolute inset-0 flex items-center justify-center rounded-full bg-black/60 dark:bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer'>
-							<span class='text-white font-medium text-sm px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm'>
-								download
-							</span>
-						</button>
-					</div>
-					<div class='flex flex-col gap-2'>
-						<h1
-							class='text-[min(10vw,64px)] font-medium leading-[0.9] tracking-[-2px] sm:tracking-[-3px]'>
-							sanju sivalingam
-						</h1>
-						<p class='type-lede text-[var(--color-text-secondary)]'>
-							designer · founder
-						</p>
-					</div>
-				</div>
+<SiteLayout title={pageTitle} description={pageDescription} jsonLd={jsonLd}>
+	<article class='me mx-auto w-full max-w-[620px]'>
+		<div class='mb-10 flex items-center gap-5'>
+			<div class='group relative shrink-0'>
+				<img
+					id='headshot-image'
+					src={AUTHOR_IMAGE}
+					alt='Sanju Sivalingam headshot'
+					width='88'
+					height='88'
+					fetchpriority='high'
+					decoding='async'
+					class='size-[88px] rounded-full object-cover transition-opacity duration-300 group-hover:opacity-75'
+				/>
+				<button
+					id='download-headshot'
+					type='button'
+					aria-label='Download headshot'
+					class='absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/60 text-[13px] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100'>
+					Download
+				</button>
 			</div>
-
-			<!-- Bio Section -->
-			<div
-				id='bio'
-				class='flex flex-col gap-6'>
-				<div class='flex items-baseline justify-between gap-4'>
-					<h2 class='type-section'>
-						bio
-					</h2>
-					<button
-						type='button'
-						data-copy-target='bio-text'
-						class='text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer'>
-						copy
-					</button>
-				</div>
-				<div id='bio-text' class='flex flex-col gap-4'>
-					<p class='type-body md:text-xl'>
-						Sanju Sivalingam is a designer and founder who runs <a
-							href='https://thisux.com'
-							target='_blank'
-							rel='noopener noreferrer'
-							class='underline underline-offset-2'
-							>ThisUX</a
-						>, a design-led product studio. He builds products that actually work and helps other founders turn their ideas into reality. He's also big on open source and loves sharing what he learns along the way.
-					</p>
-				</div>
-			</div>
-
-			<!-- Extended Bio Section -->
-			<div
-				id='extended-bio'
-				class='flex flex-col gap-6'>
-				<div class='flex items-baseline justify-between gap-4'>
-					<h2 class='type-section'>
-						extended bio
-					</h2>
-					<button
-						type='button'
-						data-copy-target='extended-bio-text'
-						class='text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer'>
-						copy
-					</button>
-				</div>
-				<div id='extended-bio-text' class='flex flex-col gap-4'>
-					<p class='type-body md:text-xl'>
-						Sanju Sivalingam is the founder of ThisUX, a design-led product studio that helps startups and businesses build products that actually work. He's been in the game for a while, wearing many hats along the way, and now he's focused on building his own thing.
-					</p>
-					<p class='type-body md:text-xl'>
-						He works with founders and business owners to build everything from MVPs to full products, or sometimes just fixes what's broken. The approach is simple: design to code, he handles it all. The secret? Creating systems that work, no matter what technology or problem you're dealing with.
-					</p>
-					<p class='type-body md:text-xl'>
-						When he's not building products, he's contributing to <a
-							href='https://github.com/spikeysanju'
-							target='_blank'
-							rel='me noopener noreferrer'
-							class='underline underline-offset-2'
-							>open source projects</a
-						> and speaking at conferences. He believes in sharing knowledge and helping others learn from his experiences.
-					</p>
-					<p class='type-body md:text-xl'>
-						He's currently working on several projects including{' '}
-						{
-							currentProjects.map((project, index) => (
-								<>
-									{index > 0 &&
-										(index === currentProjects.length - 1 ? ', and ' : ', ')}
-									<a
-										href={project.url}
-										target='_blank'
-										rel='noopener noreferrer'
-										class='underline underline-offset-2'>
-										{project.name}
-									</a>
-								</>
-							))
-						}. He's always tinkering with new ideas and building things.
-					</p>
-				</div>
-			</div>
-
-			<!-- Contact Section -->
-			<div
-				id='contact'
-				class='flex flex-col gap-6'>
-				<h2 class='type-section'>
-					contact
-				</h2>
-				<p class='type-body md:text-xl'>
-					Want to chat?
-					<a
-						href='https://cal.com/imsanju/15min'
-						target='_blank'
-						rel='noopener noreferrer'
-						class='underline underline-offset-2'>
-						schedule a call
-					</a>
-					or
-					<a
-						href='mailto:work@sanju.sh?subject=Let%27s%20Collaborate&body=Hi%20Sanju,%0D%0A%0D%0AI%20would%20like%20to%20discuss%20a%20potential%20collaboration%20with%20you.%0D%0A%0D%0ABest%20regards,%0D%0A%5BYour%20Name%5D'
-						class='underline underline-offset-2'>
-						drop me a line
-					</a>
-				</p>
-			</div>
-
-			<!-- Social Links Section -->
-			<div
-				id='social-links'
-				class='flex flex-col gap-6 pt-6 border-t border-gray-200 dark:border-gray-800'>
-				<h2 class='type-section'>
-					find me
-				</h2>
-				<div class='flex flex-row gap-6 flex-wrap'>
-					{
-						socialLinks.map((link) => (
-							<a
-								href={link.url}
-								rel={link.me ? 'me noopener noreferrer' : undefined}
-								target={link.url.startsWith('mailto:') ? undefined : '_blank'}
-								class='type-body md:text-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:underline transition-colors'>
-								{link.label}
-							</a>
-						))
-					}
-				</div>
+			<div>
+				<h1 class='text-[clamp(36px,5vw,52px)] leading-[1.05] font-medium tracking-[-0.035em] text-balance'>
+					Sanju Sivalingam
+				</h1>
+				<p class='dim mt-2'>Designer and founder</p>
 			</div>
 		</div>
-	</RootLayout>
 
-	<script is:inline>
-		document.addEventListener('DOMContentLoaded', () => {
-			const downloadButton = document.getElementById('download-headshot');
-			const headshotImage = document.getElementById('headshot-image');
-			
-			if (downloadButton && headshotImage && headshotImage instanceof HTMLImageElement) {
-				downloadButton.addEventListener('click', async (e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					
-					try {
-						const imageUrl = headshotImage.src;
-						const response = await fetch(imageUrl);
-						const blob = await response.blob();
-						const url = window.URL.createObjectURL(blob);
-						const a = document.createElement('a');
-						a.href = url;
-						a.download = 'sanju-sivalingam-headshot.png';
-						document.body.appendChild(a);
-						a.click();
-						document.body.removeChild(a);
-						window.URL.revokeObjectURL(url);
-					} catch (error) {
-						console.error('Error downloading image:', error);
-						window.open(headshotImage.src, '_blank');
-					}
-				});
+		<section>
+			<div class='me-head'>
+				<h2>Bio</h2>
+				<button type='button' class='dim cursor-pointer' data-copy-target='bio-text'>Copy</button>
+			</div>
+			<div id='bio-text'>
+				<p>
+					I'm a designer and founder. I run <a class={link} href='https://thisux.com' target='_blank' rel='noopener noreferrer'>ThisUX</a>, a design-led product studio. I build products that actually work and help other founders turn their ideas into real things. I'm big on open source and I like sharing what I learn along the way.
+				</p>
+			</div>
+		</section>
+
+		<section>
+			<div class='me-head'>
+				<h2>The longer version</h2>
+				<button type='button' class='dim cursor-pointer' data-copy-target='extended-bio-text'>Copy</button>
+			</div>
+			<div id='extended-bio-text'>
+				<p>
+					I've been at this for a while and worn a lot of hats. Now I'm focused on building my own thing.
+				</p>
+				<p>
+					Most of my days go into working with founders and business owners. Sometimes it's an MVP, sometimes a full product, sometimes just fixing what's broken. I take it from design all the way to code.
+				</p>
+				<p>
+					What I really care about is building systems that work. The tech or the problem doesn't matter much after that.
+				</p>
+				<p>
+					When I'm not building products I'm hacking on <a class={link} href='https://github.com/spikeysanju' target='_blank' rel='me noopener noreferrer'>open source</a> or speaking at conferences. If I learned something the hard way, I'd rather share it so you don't have to.
+				</p>
+				<p>
+					Right now I'm working on{' '}
+					{
+						currentProjects.map((project, index) => (
+							<>
+								{index > 0 && (index === currentProjects.length - 1 ? ' and ' : ', ')}
+								<a class={link} href={project.url} target='_blank' rel='noopener noreferrer'>
+									{project.name}
+								</a>
+							</>
+						))
+					}. And I'm always tinkering with something new.
+				</p>
+			</div>
+		</section>
+
+		<section>
+			<div class='me-head'><h2>Say hi</h2></div>
+			<p>
+				Want to chat? <a class={link} href='https://cal.com/imsanju/15min' target='_blank' rel='noopener noreferrer'>Grab a call</a> or <a
+					class={link}
+					href='mailto:work@sanju.sh?subject=Let%27s%20Collaborate&body=Hi%20Sanju,%0D%0A%0D%0AI%20would%20like%20to%20discuss%20a%20potential%20collaboration%20with%20you.%0D%0A%0D%0ABest%20regards,%0D%0A%5BYour%20Name%5D'
+					>drop me a line</a
+				>.
+			</p>
+		</section>
+
+		<nav class='mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-(--ds-gray-100) pt-5'>
+			{
+				socialLinks.map((s) => (
+					<a
+						class='dim'
+						href={s.url}
+						rel={s.me ? 'me noopener noreferrer' : undefined}
+						target={s.url.startsWith('mailto:') ? undefined : '_blank'}>
+						{s.name}
+					</a>
+				))
 			}
+		</nav>
+	</article>
+</SiteLayout>
 
-			document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-				btn.addEventListener('click', async () => {
-					const targetId = btn.getAttribute('data-copy-target');
-					const container = targetId ? document.getElementById(targetId) : null;
-					if (!container) return;
-					const text = Array.from(container.querySelectorAll('p'))
-						.map((p) => p.textContent?.replace(/\s+/g, ' ').trim())
-						.filter(Boolean)
-						.join('\n\n');
-					try {
-						await navigator.clipboard.writeText(text);
-						btn.textContent = 'copied ✓';
-						window.setTimeout(() => {
-							btn.textContent = 'copy';
-						}, 1400);
-					} catch (error) {
-						console.error('Error copying bio:', error);
-					}
-				});
-			});
+<style>
+	.me section + section {
+		margin-top: 40px;
+	}
+
+	.me-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		margin-bottom: 14px;
+	}
+
+	.me p + p {
+		margin-top: 22px;
+	}
+</style>
+
+<script>
+	const button = document.getElementById("download-headshot");
+	const image = document.getElementById("headshot-image");
+
+	if (button && image instanceof HTMLImageElement) {
+		button.addEventListener("click", async () => {
+			try {
+				const blob = await (await fetch(image.src)).blob();
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement("a");
+				a.href = url;
+				a.download = "sanju-sivalingam-headshot.png";
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				URL.revokeObjectURL(url);
+			} catch {
+				window.open(image.src, "_blank");
+			}
 		});
-	</script>
-</html>
+	}
+
+	for (const btn of document.querySelectorAll<HTMLElement>("[data-copy-target]")) {
+		btn.addEventListener("click", async () => {
+			const container = document.getElementById(btn.dataset.copyTarget ?? "");
+			if (!container) return;
+			const text = Array.from(container.querySelectorAll("p"))
+				.map((p) => p.textContent?.replace(/\s+/g, " ").trim())
+				.filter(Boolean)
+				.join("\n\n");
+			await navigator.clipboard.writeText(text);
+			btn.textContent = "Copied ✓";
+			setTimeout(() => {
+				btn.textContent = "Copy";
+			}, 1400);
+		});
+	}
+</script>
