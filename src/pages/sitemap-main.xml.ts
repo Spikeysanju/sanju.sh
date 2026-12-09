@@ -19,10 +19,20 @@ const pages = [
 ];
 
 export const GET: APIRoute = async () => {
-	const [writings, thoughts] = await Promise.all([
+	const [writings, thoughts, talks] = await Promise.all([
 		getCollection("writing"),
 		getCollection("thought"),
+		getCollection("talk"),
 	]);
+	const talkPages = talks.map((talk) => ({
+		path: `/talks/${talk.id}`,
+		changefreq: "monthly",
+		priority: "0.6",
+	}));
+	const lastTalk = Math.max(
+		0,
+		...talks.map((talk) => talk.data.date.valueOf()),
+	);
 	const lastWriting = latest(writings);
 	const lastThought = latest(thoughts);
 	// the me page has no content date, so it goes without a lastmod
@@ -30,6 +40,10 @@ export const GET: APIRoute = async () => {
 		"/": Math.max(lastWriting, lastThought),
 		"/writings": lastWriting,
 		"/thoughts": lastThought,
+		...(lastTalk ? { "/talks": lastTalk } : {}),
+		...Object.fromEntries(
+			talks.map((talk) => [`/talks/${talk.id}`, talk.data.date.valueOf()]),
+		),
 	};
 	const lastmodTag = (path: string) => {
 		const time = lastmod[path];
@@ -40,7 +54,7 @@ export const GET: APIRoute = async () => {
 
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${pages
+  ${[...pages, ...talkPages]
 		.map(
 			(page) => `<url>
     <loc>${page.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${page.path}`}</loc>

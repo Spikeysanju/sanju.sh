@@ -18,6 +18,7 @@ import { absoluteUrl } from "./seo";
 export type WritingEntry = CollectionEntry<"writing">;
 export type ThoughtEntry = CollectionEntry<"thought">;
 export type PostEntry = WritingEntry | ThoughtEntry;
+export type TalkEntry = CollectionEntry<"talk">;
 
 function formatIsoDate(date: Date): string {
 	return date.toISOString().slice(0, 10);
@@ -123,16 +124,143 @@ export function cleanMdxForLlm(rawBody = ""): string {
 export async function getSortedContent(): Promise<{
 	writings: WritingEntry[];
 	thoughts: ThoughtEntry[];
+	talks: TalkEntry[];
 }> {
-	const [writings, thoughts] = await Promise.all([
+	const [writings, thoughts, talks] = await Promise.all([
 		getCollection("writing"),
 		getCollection("thought"),
+		getCollection("talk"),
 	]);
 
 	writings.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 	thoughts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	talks.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-	return { writings, thoughts };
+	return { writings, thoughts, talks };
+}
+
+/**
+ * Turn a talk's mdx into plain markdown. Each slide becomes a numbered
+ * section, speaker notes become quotes and the slide widgets become text.
+ */
+export function cleanTalkForLlm(rawBody = ""): string {
+	const codeBlocks: string[] = [];
+	let text = rawBody.replace(/```[\s\S]*?```/g, (block) => {
+		codeBlocks.push(block);
+		return `___TALK_CODE_${codeBlocks.length - 1}___`;
+	});
+
+	text = text
+		// speaker notes
+		.replace(/<Notes>([\s\S]*?)<\/Notes>/g, (_m, notes: string) => {
+			const body = notes.trim().split(/\n+/).join(" ");
+			return `> Speaker notes: ${body}`;
+		})
+		// bar charts become a list of their numbers
+		.replace(/<Bars\b([\s\S]*?)\/>/g, (_m, attrs: string) => {
+			const rows = [
+				...attrs.matchAll(/label:\s*"([^"]+)",\s*value:\s*(\d+)/g),
+			].map(
+				([, label, value]) =>
+					`- ${label}: ${Number(value).toLocaleString("en-US")}`,
+			);
+			const caption = extractAttr(attrs, "caption");
+			return [...rows, caption ? `\n${caption}` : ""].join("\n");
+		})
+		.replace(/<Qr\b([^>]*)\/>/g, (_m, attrs: string) => {
+			const url = extractAttr(attrs, "url");
+			return url ? `QR code linking to ${url}` : "";
+		})
+		.replace(
+			/<DeployDemo\b[^>]*\/>/g,
+			"(A live demo of `dukoi deploy` plays here.)",
+		)
+		// html lists written inside columns
+		.replace(/<li>([\s\S]*?)<\/li>/g, "- $1")
+		.replace(/<\/?(ul|ol|p|strong|code)>/g, (tag) =>
+			tag.includes("strong") ? "**" : tag.includes("code") ? "`" : "",
+		)
+		// wrappers like <Steps>, <DiagramBuild ...> and <div class="cols">
+		.replace(/<\/?(?:div|Steps|DiagramBuild|CodeSteps)\b[^>]*>/g, "");
+
+	const slides = cleanMdxForLlm(text)
+		.split(/^---$/m)
+		.map((slide) => slide.trim())
+		.filter(Boolean);
+
+	const markdown = slides
+		.map(
+			(slide, i) =>
+				`## Slide ${i + 1}\n\n${slide.replace(/^(#{1,2}) /gm, "### ")}`,
+		)
+		.join("\n\n");
+
+	// code goes back in last so a # comment is never read as a heading
+	return markdown.replace(
+		/___TALK_CODE_(\d+)___/g,
+		(_m, idx: string) => codeBlocks[Number(idx)] ?? "",
+	);
+}
+
+function talkUrl(talk: TalkEntry): string {
+	return absoluteUrl(`/talks/${talk.id}`);
+}
+
+function talkLink(talk: TalkEntry): string {
+	return `- [${talk.data.title}](${talkUrl(talk)}.md): ${
+		talk.data.description
+	}`;
+}
+
+export function formatTalkMarkdown(talk: TalkEntry): string {
+	const url = talkUrl(talk);
+	const meta = [
+		`- URL: ${url}`,
+		`- Markdown: ${url}.md`,
+		`- Speaker: [${AUTHOR_NAME}](${absoluteUrl("/me")}.md)`,
+		"- Type: Talk, an HTML slide deck",
+		`- Date: ${formatIsoDate(talk.data.date)}`,
+	];
+	if (talk.data.event) meta.push(`- Event: ${talk.data.event}`);
+
+	return [
+		`# ${talk.data.title}`,
+		"",
+		`> ${talk.data.description}`,
+		"",
+		...meta,
+		"",
+		"---",
+		"",
+		cleanTalkForLlm(talk.body ?? ""),
+		"",
+		"---",
+		"",
+		`A talk by [${AUTHOR_NAME}](${absoluteUrl(
+			"/me",
+		)}). More at ${SITE_URL}/llms.txt`,
+		"",
+	].join("\n");
+}
+
+export function formatTalksIndexMarkdown(talks: TalkEntry[]): string {
+	return [
+		`# Talks by ${AUTHOR_NAME}`,
+		"",
+		"> Talks on design, engineering, AI and building software. Each one is a full screen HTML slide deck.",
+		"",
+		`- URL: ${absoluteUrl("/talks")}`,
+		`- Speaker: [${AUTHOR_NAME}](${absoluteUrl("/me")}.md)`,
+		`- Index for LLMs: ${SITE_URL}/llms.txt`,
+		"",
+		...talks.map((talk) => {
+			const event = talk.data.event ? `, ${talk.data.event}` : "";
+			return `- [${talk.data.title}](${talkUrl(talk)}.md) (${formatIsoDate(
+				talk.data.date,
+			)}${event}): ${talk.data.description}`;
+		}),
+		"",
+	].join("\n");
 }
 
 function postUrl(entry: PostEntry): string {
@@ -344,12 +472,15 @@ export function formatHomeMarkdown(
 		"",
 		`All thoughts: ${absoluteUrl("/thoughts")}.md`,
 		"",
+		`Talks: ${absoluteUrl("/talks")}.md`,
+		"",
 	].join("\n");
 }
 
 export function formatLlmsTxt(
 	writings: WritingEntry[],
 	thoughts: ThoughtEntry[],
+	talks: TalkEntry[] = [],
 ): string {
 	return [
 		`# ${AUTHOR_NAME}`,
@@ -358,7 +489,7 @@ export function formatLlmsTxt(
 		"",
 		`This is the personal site of ${AUTHOR_NAME} (${AUTHOR_ALIASES.join(
 			", ",
-		)}). It has long-form writings, short thoughts and an about page, written in first person.`,
+		)}). It has long-form writings, short thoughts, talks and an about page, written in first person.`,
 		"",
 		"Every page has a clean markdown version. Add `.md` to any URL (for example https://sanju.sh/agents-md.md) or send `Accept: text/markdown`. The whole site in one file lives at https://sanju.sh/llms-full.txt.",
 		"",
@@ -379,6 +510,10 @@ export function formatLlmsTxt(
 		"",
 		...thoughts.map(postLink),
 		"",
+		"## Talks",
+		"",
+		...talks.map(talkLink),
+		"",
 		"## Projects",
 		"",
 		...projectLines,
@@ -389,9 +524,10 @@ export function formatLlmsTxt(
 		"",
 		"## Optional",
 		"",
-		`- [Full site text](${SITE_URL}/llms-full.txt): Bio and every writing and thought in one file`,
+		`- [Full site text](${SITE_URL}/llms-full.txt): Bio and every writing, thought and talk in one file`,
 		`- [Writings index](${SITE_URL}/writings.md): All long-form essays`,
 		`- [Thoughts index](${SITE_URL}/thoughts.md): All short notes`,
+		`- [Talks index](${SITE_URL}/talks.md): All talks`,
 		`- [RSS feed](${SITE_URL}/rss.xml): Writings and thoughts as RSS`,
 		`- [Sitemap](${SITE_URL}/sitemap-index.xml): XML sitemap index`,
 		`- [Contact card](${SITE_URL}/sanju.vcf): vCard`,
@@ -402,6 +538,7 @@ export function formatLlmsTxt(
 export function formatLlmsFullTxt(
 	writings: WritingEntry[],
 	thoughts: ThoughtEntry[],
+	talks: TalkEntry[] = [],
 ): string {
 	const writingSections = writings.map((w) => formatPostMarkdown(w, "writing"));
 	const thoughtSections = thoughts.map((t) => formatPostMarkdown(t, "thought"));
@@ -409,7 +546,7 @@ export function formatLlmsFullTxt(
 	return [
 		`# ${AUTHOR_NAME}, full text`,
 		"",
-		`> Everything on ${SITE_URL} in one markdown file. Bio, work, ${writings.length} writings and ${thoughts.length} thoughts.`,
+		`> Everything on ${SITE_URL} in one markdown file. Bio, work, ${writings.length} writings, ${thoughts.length} thoughts and ${talks.length} talks.`,
 		"",
 		"---",
 		"",
@@ -426,6 +563,12 @@ export function formatLlmsFullTxt(
 		"# Thoughts",
 		"",
 		thoughtSections.join("\n---\n\n").trim(),
+		"",
+		"---",
+		"",
+		"# Talks",
+		"",
+		talks.map(formatTalkMarkdown).join("\n---\n\n").trim(),
 		"",
 	].join("\n");
 }
@@ -460,9 +603,14 @@ export function markdownPathFor(
 	if (pathname === "/me") return "/me.md";
 	if (pathname === "/writings") return "/writings.md";
 	if (pathname === "/thoughts") return "/thoughts.md";
+	if (pathname === "/talks") return "/talks.md";
 
 	const slug = pathname.startsWith("/") ? pathname.slice(1) : pathname;
-	if (!slug.includes("/") && liveSlugs.has(slug)) {
+	// talks live under /talks/, and are in the live set as talks/<id>
+	if (
+		(!slug.includes("/") || slug.startsWith("talks/")) &&
+		liveSlugs.has(slug)
+	) {
 		return `/${slug}.md`;
 	}
 
