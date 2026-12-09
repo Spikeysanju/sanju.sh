@@ -240,7 +240,7 @@ export function formatMeMarkdown(): string {
 		"",
 		"## Bio",
 		"",
-		"I'm a designer and founder. I run [ThisUX](https://thisux.com), a design-led product studio. I build products that actually work and help other founders turn their ideas into real things. I'm big on open source and I like sharing what I learn along the way.",
+		"I'm a designer, engineer and founder. I run [ThisUX](https://thisux.com), a design-led product studio. I build products that actually work and help other founders turn their ideas into real things. I'm big on open source and I like sharing what I learn along the way.",
 		"",
 		"## The longer version",
 		"",
