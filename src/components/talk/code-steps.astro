@@ -1,0 +1,13 @@
+---
+// wrap a code fence to walk through it. lines is a list like "1|2|3-4",
+// each part is lit up on its own press while the rest dims
+interface Props {
+	lines: string;
+}
+
+const { lines } = Astro.props;
+---
+
+<div class='code-steps' data-lines={lines} data-steps={lines.split('|').length}>
+	<slot />
+</div>

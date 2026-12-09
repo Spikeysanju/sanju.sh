@@ -1,0 +1,44 @@
+---
+import { renderSVG } from "uqr";
+
+interface Props {
+	url: string;
+	label?: string;
+}
+
+const { url, label } = Astro.props;
+const svg = renderSVG(url, { border: 1 });
+---
+
+<figure class='qr'>
+	<div class='qr-code' set:html={svg} />
+	{label && <figcaption>{label}</figcaption>}
+</figure>
+
+<style>
+	.qr {
+		margin: 0;
+		display: grid;
+		gap: 1cqw;
+		justify-items: center;
+	}
+
+	.qr-code {
+		width: 16cqw;
+		padding: 0.6cqw;
+		border-radius: 1cqw;
+		background: #fff;
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.qr-code :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	figcaption {
+		font-size: 1.4cqw;
+		color: var(--color-text-muted);
+	}
+</style>

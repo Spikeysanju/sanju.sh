@@ -1,0 +1,15 @@
+---
+// wrap a mermaid fence to reveal it group by group. each group lists the
+// ondine data-ids (subgraph names, node ids, edges like L_A_B_0) that show
+// on that press. with flow, one last press animates the edges.
+interface Props {
+	groups: string[][];
+	flow?: boolean;
+}
+
+const { groups, flow = false } = Astro.props;
+---
+
+<div class='diagram-build' data-groups={JSON.stringify(groups)} data-flow={flow ? '' : undefined} data-steps={groups.length + (flow ? 1 : 0)}>
+	<slot />
+</div>

@@ -14,6 +14,7 @@ const pages = [
 	{ path: "/", changefreq: "weekly", priority: "1.0" },
 	{ path: "/writings", changefreq: "weekly", priority: "0.8" },
 	{ path: "/thoughts", changefreq: "weekly", priority: "0.8" },
+	{ path: "/talks", changefreq: "monthly", priority: "0.7" },
 	{ path: "/me", changefreq: "monthly", priority: "0.7" },
 ];
 

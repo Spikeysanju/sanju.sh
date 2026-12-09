@@ -1,0 +1,1004 @@
+---
+import { getCollection, render } from "astro:content";
+import { BaseHead } from "@components/seo";
+import { AUTHOR_NAME } from "@data/index";
+
+const { slug } = Astro.params;
+const talk = (await getCollection("talk")).find((t) => t.id === slug);
+
+if (!talk) {
+	return Astro.rewrite("/404");
+}
+
+const { Content } = await render(talk);
+const breadcrumbs = [
+	{ name: "home", url: "/" },
+	{ name: "talks", url: "/talks" },
+	{ name: talk.data.title, url: `/talks/${talk.id}` },
+];
+
+const shortcuts = [
+	["→  Space", "Next"],
+	["←  ⇧ Space", "Previous"],
+	["Home  End", "First or last slide"],
+	["4  Enter", "Jump to slide 4"],
+	["O", "Overview"],
+	["N", "Speaker notes"],
+	["F", "Full screen"],
+	["B", "Black screen"],
+	["?", "Shortcuts"],
+	["Esc", "Close, or back to talks"],
+];
+---
+
+<!doctype html>
+<html lang='en'>
+	<head>
+		<BaseHead title={talk.data.title} description={talk.data.description} breadcrumbs={breadcrumbs} />
+	</head>
+
+	<body class='deck'>
+		<main class='stage' aria-roledescription='slides' aria-label={talk.data.title}>
+			<Content />
+			<footer class='stage-meta' aria-hidden='true'>
+				<span>{AUTHOR_NAME}</span>
+				<span data-count></span>
+			</footer>
+			<div class='progress' aria-hidden='true'><i data-progress></i></div>
+		</main>
+
+		<nav class='controls' aria-label='Slide controls'>
+			<span class='controls-start'>
+				<a href='/talks'>← Talks</a>
+				<span class='wide' data-timer title='Time since the first press'>0:00</span>
+			</span>
+			<span class='controls-mid'>
+				<button type='button' data-prev aria-label='Previous slide'>←</button>
+				<span data-count aria-live='polite'></span>
+				<button type='button' data-next aria-label='Next slide'>→</button>
+			</span>
+			<span class='controls-end'>
+				<button type='button' class='wide' data-overview>Overview</button>
+				<button type='button' class='wide' data-notes-toggle>Notes</button>
+				<button type='button' data-full>Full screen</button>
+				<button type='button' data-help aria-label='Keyboard shortcuts'>?</button>
+			</span>
+		</nav>
+
+		<div class='help' data-help-panel hidden>
+			<div class='help-card' role='dialog' aria-label='Keyboard shortcuts'>
+				<p class='help-title'>Keyboard shortcuts</p>
+				<dl>
+					{shortcuts.map(([keys, label]) => (
+						<>
+							<dt>{label}</dt>
+							<dd>{keys.split('  ').map((k) => <kbd>{k}</kbd>)}</dd>
+						</>
+					))}
+				</dl>
+			</div>
+		</div>
+
+		<div class='notes-panel' data-notes-panel hidden>
+			<small>Speaker notes</small>
+			<div data-notes-text></div>
+		</div>
+
+		<div class='overview' data-overview-panel hidden>
+			<div class='thumbs' data-thumbs></div>
+		</div>
+
+		<div class='blackout' data-blackout hidden></div>
+	</body>
+</html>
+
+<script>
+	type Step = { step: number };
+	const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+	const slides = [...document.querySelectorAll<HTMLElement>(".stage > .slide")];
+	const counts = document.querySelectorAll<HTMLElement>("[data-count]");
+	const progress = $("[data-progress]");
+	const help = $("[data-help-panel]");
+	const blackout = $("[data-blackout]");
+	const notesPanel = $("[data-notes-panel]");
+	const notesText = $("[data-notes-text]");
+	const overviewPanel = $("[data-overview-panel]");
+	const thumbs = $("[data-thumbs]");
+	const timer = $("[data-timer]");
+	const fullButton = $<HTMLButtonElement>("[data-full]");
+	const last = slides.length - 1;
+	let index = -1;
+	let step = 0;
+	let typed = "";
+	let started = 0;
+
+	// how many presses each slide takes before moving on. list items inside
+	// <Steps> are numbered in order, components say how many they need
+	const stepCounts = slides.map((slide) => {
+		let n = 0;
+		for (const el of slide.querySelectorAll<HTMLElement>(".steps > :is(ul, ol) > li, [data-step]")) {
+			if (!el.dataset.step) el.dataset.step = String(++n);
+			else n = Math.max(n, Number(el.dataset.step));
+		}
+		for (const el of slide.querySelectorAll<HTMLElement>("[data-steps]")) {
+			n = Math.max(n, Number(el.dataset.steps));
+		}
+		return n;
+	});
+
+	const clamp = (n: number) => Math.min(Math.max(n, 0), last);
+	const fromHash = () => clamp((Number.parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+	function paint(slide: HTMLElement, s: number) {
+		for (const el of slide.querySelectorAll<HTMLElement>("[data-step]")) {
+			el.classList.toggle("is-waiting", Number(el.dataset.step) > s);
+		}
+		for (const el of slide.querySelectorAll<HTMLElement>("[data-groups]")) {
+			const groups: string[][] = JSON.parse(el.dataset.groups ?? "[]");
+			groups.forEach((ids, i) => {
+				for (const id of ids) {
+					for (const part of el.querySelectorAll(`[data-id="${CSS.escape(id)}"]`)) {
+						part.classList.toggle("is-off", s < i + 1);
+					}
+				}
+			});
+			el.classList.toggle("is-flowing", "flow" in el.dataset && s > groups.length);
+		}
+		for (const el of slide.querySelectorAll<HTMLElement>("[data-lines]")) {
+			const parts = (el.dataset.lines ?? "").split("|");
+			const lit = new Set<number>();
+			for (const range of (parts[s - 1] ?? "").split(",")) {
+				const [a, b = a] = range.split("-").map(Number);
+				for (let n = a; n <= b; n++) lit.add(n);
+			}
+			el.classList.toggle("is-focused", s > 0);
+			el.querySelectorAll(".line").forEach((line, i) => {
+				line.classList.toggle("is-lit", lit.has(i + 1));
+			});
+		}
+	}
+
+	function go(n: number, s = 0) {
+		const next = clamp(n);
+		const entering = next !== index;
+		if (entering && index >= 0) slides[index].dispatchEvent(new CustomEvent("slide:leave"));
+		index = next;
+		step = Math.min(Math.max(s, 0), stepCounts[index]);
+		slides.forEach((slide, i) => {
+			const active = i === index;
+			slide.classList.toggle("is-active", active);
+			slide.classList.toggle("is-past", i < index);
+			slide.inert = !active;
+			slide.setAttribute("aria-hidden", String(!active));
+		});
+		const slide = slides[index];
+		paint(slide, step);
+		if (entering) slide.dispatchEvent(new CustomEvent("slide:enter"));
+		slide.dispatchEvent(new CustomEvent<Step>("slide:step", { detail: { step } }));
+
+		for (const el of counts) el.textContent = `${index + 1} / ${slides.length}`;
+		if (progress) progress.style.transform = `scaleX(${last > 0 ? index / last : 1})`;
+		if (notesText) {
+			const notes = slide.querySelector(".notes");
+			notesText.innerHTML = notes?.innerHTML || "No notes for this slide.";
+		}
+		history.replaceState(null, "", `#${index + 1}`);
+	}
+
+	const next = () => {
+		if (!started) started = Date.now();
+		if (step < stepCounts[index]) go(index, step + 1);
+		else if (index < last) go(index + 1);
+	};
+	const prev = () => {
+		if (step > 0) go(index, step - 1);
+		else if (index > 0) go(index - 1, stepCounts[index - 1]);
+	};
+
+	for (const slide of slides) {
+		slide.addEventListener("slide:request-step", (e) => {
+			if (!started) started = Date.now();
+			go(slides.indexOf(slide), (e as CustomEvent<Step>).detail.step);
+		});
+	}
+
+	const isFull = () => Boolean(document.fullscreenElement);
+	function toggleFull() {
+		if (isFull()) document.exitFullscreen();
+		else document.documentElement.requestFullscreen?.().catch(() => {});
+	}
+	const toggle = (el: HTMLElement | null, show?: boolean) => {
+		if (el) el.hidden = show === undefined ? !el.hidden : !show;
+	};
+
+	function toggleOverview() {
+		if (!overviewPanel || !thumbs) return;
+		if (!overviewPanel.hidden) return toggle(overviewPanel, false);
+		thumbs.replaceChildren(
+			...slides.map((slide, i) => {
+				const thumb = document.createElement("button");
+				thumb.type = "button";
+				thumb.className = i === index ? "thumb is-current" : "thumb";
+				thumb.dataset.index = String(i);
+				const mini = document.createElement("div");
+				mini.className = "mini";
+				mini.inert = true;
+				const copy = slide.cloneNode(true) as HTMLElement;
+				copy.className = slide.className.replace(/is-(active|past)/g, "") + " is-thumb";
+				copy.removeAttribute("aria-hidden");
+				for (const el of copy.querySelectorAll("[id]")) el.removeAttribute("id");
+				for (const el of copy.querySelectorAll("button")) el.replaceWith(...el.childNodes);
+				mini.appendChild(copy);
+				thumb.appendChild(mini);
+				thumb.appendChild(document.createTextNode(String(i + 1)));
+				return thumb;
+			}),
+		);
+		toggle(overviewPanel, true);
+		thumbs.querySelector<HTMLElement>(".is-current")?.focus();
+	}
+	thumbs?.addEventListener("click", (e) => {
+		const thumb = (e.target as HTMLElement).closest<HTMLElement>(".thumb");
+		if (!thumb) return;
+		toggle(overviewPanel, false);
+		go(Number(thumb.dataset.index));
+	});
+
+	if (!document.fullscreenEnabled && fullButton) fullButton.hidden = true;
+	document.addEventListener("fullscreenchange", () => {
+		if (fullButton) fullButton.textContent = isFull() ? "Exit full screen" : "Full screen";
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+		const key = e.key;
+		const overviewOpen = overviewPanel && !overviewPanel.hidden;
+		if (overviewOpen && !["Escape", "o", "O"].includes(key)) return;
+
+		if (/^[0-9]$/.test(key)) {
+			typed = (typed + key).slice(-3);
+			return;
+		}
+
+		const nextKeys = ["ArrowRight", "ArrowDown", "PageDown", "Enter", "l", "j"];
+		const prevKeys = ["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "h", "k"];
+		let handled = true;
+
+		if (key === "Enter" && typed) go(Number(typed) - 1);
+		else if (key === " ") e.shiftKey ? prev() : next();
+		else if (nextKeys.includes(key)) next();
+		else if (prevKeys.includes(key)) prev();
+		else if (key === "Home") go(0);
+		else if (key === "End") go(last, stepCounts[last]);
+		else if (key === "f" || key === "F") toggleFull();
+		else if (key === "b" || key === "B" || key === ".") toggle(blackout);
+		else if (key === "n" || key === "N") toggle(notesPanel);
+		else if (key === "o" || key === "O") toggleOverview();
+		else if (key === "?") toggle(help);
+		else if (key === "Escape") {
+			const open = [help, overviewPanel, blackout].find((el) => el && !el.hidden);
+			if (open) toggle(open, false);
+			else if (!isFull()) location.href = "/talks";
+		} else handled = false;
+
+		typed = "";
+		if (handled) e.preventDefault();
+	});
+
+	$("[data-next]")?.addEventListener("click", next);
+	$("[data-prev]")?.addEventListener("click", prev);
+	$("[data-help]")?.addEventListener("click", () => toggle(help));
+	$("[data-overview]")?.addEventListener("click", toggleOverview);
+	$("[data-notes-toggle]")?.addEventListener("click", () => toggle(notesPanel));
+	fullButton?.addEventListener("click", toggleFull);
+	help?.addEventListener("click", () => toggle(help, false));
+	blackout?.addEventListener("click", () => toggle(blackout, false));
+	overviewPanel?.addEventListener("click", (e) => {
+		if (e.target === overviewPanel) toggle(overviewPanel, false);
+	});
+
+	// click the left third to go back, anywhere else to go on. swipe on phones
+	const stage = $(".stage");
+	let startX = 0;
+	let startY = 0;
+	stage?.addEventListener("pointerdown", (e) => {
+		startX = e.clientX;
+		startY = e.clientY;
+	});
+	stage?.addEventListener("pointerup", (e) => {
+		if ((e.target as HTMLElement).closest("a, button, pre")) return;
+		if (window.getSelection()?.toString()) return;
+		const dx = e.clientX - startX;
+		if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - startY)) {
+			if (dx < 0) next();
+			else prev();
+			return;
+		}
+		const box = stage.getBoundingClientRect();
+		if (e.clientX - box.left < box.width / 3) prev();
+		else next();
+	});
+
+	// the controls and the cursor fade out while presenting
+	let idle = 0;
+	const wake = () => {
+		document.body.classList.remove("is-idle");
+		clearTimeout(idle);
+		idle = window.setTimeout(() => document.body.classList.add("is-idle"), 2200);
+	};
+	document.addEventListener("pointermove", wake);
+	wake();
+
+	setInterval(() => {
+		if (!started || !timer) return;
+		const total = Math.floor((Date.now() - started) / 1000);
+		timer.textContent = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+	}, 1000);
+
+	window.addEventListener("hashchange", () => {
+		const n = fromHash();
+		if (n !== index) go(n);
+	});
+	go(fromHash());
+	document.body.classList.add("is-ready");
+</script>
+
+<style is:global>
+	html:has(.deck) {
+		overflow: hidden;
+	}
+
+	.deck {
+		position: fixed;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: var(--color-bg);
+		color: var(--color-text);
+		font-weight: 500;
+		text-transform: none;
+		letter-spacing: -0.005em;
+		overflow: hidden;
+	}
+
+	.deck.is-idle {
+		cursor: none;
+	}
+
+	/* a 16:9 canvas that fills the screen. everything inside is sized in
+	   cqw so a slide looks the same on a laptop and a projector */
+	.deck .stage {
+		position: relative;
+		width: min(100vw, calc(100dvh * 16 / 9));
+		aspect-ratio: 16 / 9;
+		container-type: size;
+		overflow: hidden;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.deck .slide {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 2.4cqw;
+		padding: 6.5cqw 8cqw 8cqw;
+		font-size: 2.6cqw;
+		line-height: 1.4;
+		color: var(--color-text-secondary);
+		opacity: 0;
+		visibility: hidden;
+		transform: translateX(1.2cqw);
+		transition:
+			opacity 0.35s ease,
+			transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+			visibility 0s 0.45s;
+	}
+
+	/* before the script runs, show the first slide so there is no blank flash */
+	.deck:not(.is-ready) .slide:first-of-type,
+	.deck .slide.is-active {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		transition:
+			opacity 0.35s ease,
+			transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.deck .slide.is-past {
+		transform: translateX(-1.2cqw);
+	}
+
+	.deck .slide > * {
+		margin: 0;
+	}
+
+	.deck .slide :is(h1, h2, h3) {
+		color: var(--color-text);
+		font-weight: 500;
+		letter-spacing: -0.035em;
+		line-height: 1;
+		text-wrap: balance;
+	}
+
+	.deck .slide h2 {
+		font-size: 4.4cqw;
+		margin-bottom: 0.8cqw;
+	}
+
+	.deck .slide h3 {
+		font-size: 3cqw;
+	}
+
+	.deck .slide strong {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+
+	.deck .slide a {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-decoration-thickness: 0.08cqw;
+		text-underline-offset: 0.24em;
+		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+	}
+
+	.deck .slide :not(pre) > code {
+		font-size: 0.85em;
+		padding: 0.1em 0.35em;
+		border-radius: 0.3em;
+		background: var(--ds-gray-100);
+		color: var(--color-text);
+	}
+
+	.deck .slide :is(ul, ol) {
+		display: grid;
+		gap: 1.4cqw;
+		padding: 0;
+		list-style: none;
+		counter-reset: item;
+	}
+
+	.deck .slide li {
+		position: relative;
+		padding-left: 3cqw;
+		text-wrap: pretty;
+	}
+
+	.deck .slide ul > li::before {
+		content: "";
+		position: absolute;
+		left: 0.4cqw;
+		top: 0.62em;
+		width: 0.7cqw;
+		height: 0.7cqw;
+		border-radius: 50%;
+		background: var(--ds-gray-500);
+	}
+
+	.deck .slide ol > li::before {
+		counter-increment: item;
+		content: counter(item, decimal-leading-zero);
+		position: absolute;
+		left: 0;
+		font-size: 0.7em;
+		top: 0.35em;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* title slide, a single big heading like the posters */
+	.deck .slide:has(> h1) {
+		justify-content: flex-end;
+		gap: 2cqw;
+	}
+
+	.deck .slide h1 {
+		font-size: 8.6cqw;
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+	}
+
+	/* a slide that is just one paragraph or quote becomes a statement */
+	.deck .slide:not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type) > p,
+	.deck .slide > blockquote:first-child {
+		font-size: 5cqw;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+		color: var(--color-text);
+		text-wrap: balance;
+		max-width: 88%;
+	}
+
+	.deck .slide blockquote {
+		padding: 0;
+		border: 0;
+		quotes: none;
+	}
+
+	.deck .slide blockquote > p {
+		margin: 0;
+	}
+
+	.deck .slide blockquote > p::before {
+		content: "“";
+		margin-left: -0.45em;
+		color: var(--color-text-muted);
+	}
+
+	/* code */
+	.deck .slide pre.astro-code {
+		margin: 0;
+		padding: 2.4cqw 2.8cqw;
+		border-radius: 1cqw;
+		white-space: pre;
+		overflow: hidden;
+	}
+
+	.deck .slide pre.astro-code code {
+		font-size: 1.9cqw;
+		line-height: 1.6;
+	}
+
+	/* diagrams grow into whatever room the slide has left */
+	.deck .slide .ondine-diagram {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		padding: 2cqw;
+		border-radius: 1cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+		--ondine-bg: var(--ds-background-200);
+		--ondine-fg: var(--ds-gray-1000);
+		--ondine-muted: var(--ds-gray-900);
+		--ondine-line: var(--ds-gray-700);
+		--ondine-surface: var(--ds-background-100);
+		--ondine-surface-alt: var(--ds-gray-100);
+		--ondine-border: var(--ds-gray-500);
+		--ondine-accent: var(--color-accent-writing);
+		--ondine-stroke: 1.5px;
+		--ondine-radius: 6px;
+	}
+
+	/* ondine sets height auto inline, so the svg has to be told to fill */
+	.deck .slide .ondine-diagram svg {
+		display: block;
+		width: 100% !important;
+		height: 100% !important;
+	}
+
+	.deck .slide img {
+		display: block;
+		max-width: 100%;
+		max-height: 100%;
+		min-height: 0;
+		object-fit: contain;
+		border-radius: 1cqw;
+	}
+
+	.deck .slide > p:has(> img:only-child) {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		justify-content: center;
+	}
+
+
+	/* the small line above a section heading, like "Idea one" */
+	.deck .slide:has(> h1) > p:first-child {
+		color: var(--color-text-muted);
+		font-size: 2.2cqw;
+	}
+
+	/* step by step builds */
+	.deck [data-step] {
+		transition:
+			opacity 0.4s,
+			transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.deck [data-step].is-waiting {
+		opacity: 0;
+		transform: translateY(0.8cqw);
+	}
+
+	.deck .steps li.is-waiting {
+		opacity: 0.12;
+		transform: none;
+	}
+
+	.deck .diagram-build {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.deck .diagram-build > .ondine-diagram {
+		flex: 1;
+	}
+
+	.deck .diagram-build g {
+		transition: opacity 0.45s;
+	}
+
+	.deck .diagram-build .is-off {
+		opacity: 0.08;
+	}
+
+	.deck .diagram-build.is-flowing .ondine-edge path:first-child {
+		stroke: var(--color-accent-writing);
+		stroke-dasharray: 7 7;
+		animation: flow 0.5s linear infinite;
+	}
+
+	@keyframes flow {
+		to {
+			stroke-dashoffset: -14;
+		}
+	}
+
+	.deck .code-steps .line {
+		transition: opacity 0.35s;
+	}
+
+	.deck .code-steps.is-focused .line:not(.is-lit) {
+		opacity: 0.25;
+	}
+
+	/* two columns, written as <div class="cols"> in the mdx */
+	.deck .slide .cols {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 5cqw;
+		align-items: center;
+	}
+
+	.deck .slide .cols > * {
+		margin: 0;
+		max-height: 100%;
+		min-height: 0;
+	}
+
+	.deck .slide .cols > :is(.diagram-build, .ondine-diagram) {
+		height: 100%;
+	}
+
+	.deck .slide table {
+		width: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.deck .slide :is(th, td) {
+		padding: 1.1cqw 0;
+		text-align: left;
+		border-bottom: 1px solid var(--ds-gray-200);
+		font-weight: 500;
+	}
+
+	.deck .slide th {
+		color: var(--color-text-muted);
+		font-size: 0.8em;
+	}
+
+	.deck .slide td:last-child,
+	.deck .slide th:last-child {
+		color: var(--color-text);
+	}
+
+	.deck .slide .notes {
+		display: none;
+	}
+
+	/* name and slide number in the corners of every slide */
+	.deck .stage-meta {
+		position: absolute;
+		left: 8cqw;
+		right: 8cqw;
+		bottom: 3.4cqw;
+		display: flex;
+		justify-content: space-between;
+		font-size: 1.25cqw;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+
+	.deck .progress {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: max(2px, 0.25cqw);
+		pointer-events: none;
+	}
+
+	.deck .progress i {
+		display: block;
+		height: 100%;
+		background: var(--color-text);
+		opacity: 0.18;
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	/* controls on the edge of the screen, out of the way of the slide */
+	.deck .controls {
+		position: fixed;
+		left: 16px;
+		right: 16px;
+		bottom: 12px;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		font-size: 13px;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+		transition: opacity 0.3s;
+	}
+
+	.deck.is-idle .controls {
+		opacity: 0;
+	}
+
+	.deck .controls a,
+	.deck .controls button {
+		color: inherit;
+		background: none;
+		border: 0;
+		padding: 6px 8px;
+		font: inherit;
+		cursor: pointer;
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	.deck .controls :is(a, button):hover {
+		color: var(--color-text);
+	}
+
+
+	.deck .controls-mid {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.deck .controls-end {
+		justify-self: end;
+		display: flex;
+	}
+
+
+	.deck .controls-start {
+		justify-self: start;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	@media (max-width: 640px) {
+		.deck .controls .wide {
+			display: none;
+		}
+	}
+
+	.deck .notes-panel {
+		position: fixed;
+		left: 50%;
+		bottom: 56px;
+		z-index: 4;
+		transform: translateX(-50%);
+		width: min(640px, calc(100vw - 24px));
+		padding: 16px 20px;
+		border-radius: 12px;
+		background: var(--ds-background-100);
+		box-shadow: var(--ds-shadow-border), 0 16px 40px -12px rgb(0 0 0 / 0.2);
+		font-size: 16px;
+		color: var(--color-text);
+	}
+
+	.deck .notes-panel small {
+		display: block;
+		margin-bottom: 4px;
+		font-size: 13px;
+		color: var(--color-text-muted);
+	}
+
+	.deck .notes-panel p {
+		margin: 0 0 8px;
+	}
+
+	.deck .notes-panel p:last-child {
+		margin: 0;
+	}
+
+	.deck .overview {
+		position: fixed;
+		inset: 0;
+		z-index: 5;
+		overflow: auto;
+		padding: 40px 24px 80px;
+		background: var(--ds-background-200);
+	}
+
+	.deck .thumbs {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 20px;
+		max-width: 1200px;
+		margin: 0 auto;
+	}
+
+	.deck .thumb {
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		font: inherit;
+		font-size: 13px;
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+
+	.deck .thumb .mini {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		margin-bottom: 8px;
+		overflow: hidden;
+		container-type: size;
+		border-radius: 8px;
+		background: var(--color-bg);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.deck .thumb.is-current .mini {
+		box-shadow: 0 0 0 2px var(--color-text);
+	}
+
+	.deck .thumb:focus-visible {
+		outline: none;
+	}
+
+	.deck .thumb:focus-visible .mini {
+		box-shadow: 0 0 0 2px var(--ds-gray-600);
+	}
+
+	.deck .slide.is-thumb,
+	.deck .slide.is-thumb [data-step] {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		transition: none;
+	}
+
+	.deck .slide.is-thumb .is-off {
+		opacity: 1;
+	}
+
+	.deck .slide.is-thumb .bars .track i {
+		width: var(--w) !important;
+	}
+
+	.deck .help {
+		position: fixed;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+		backdrop-filter: blur(8px);
+	}
+
+	.deck .help[hidden],
+	.deck .notes-panel[hidden],
+	.deck .overview[hidden],
+	.deck .blackout[hidden] {
+		display: none;
+	}
+
+	.deck .help-card {
+		width: min(420px, calc(100vw - 32px));
+		padding: 24px;
+		border-radius: 12px;
+		background: var(--ds-background-100);
+		box-shadow: var(--ds-shadow-border), 0 16px 40px -12px rgb(0 0 0 / 0.2);
+		font-size: 15px;
+	}
+
+	.deck .help-title {
+		margin: 0 0 16px;
+		color: var(--color-text);
+	}
+
+	.deck .help dl {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 10px 16px;
+		margin: 0;
+	}
+
+	.deck .help dt {
+		color: var(--color-text-secondary);
+	}
+
+	.deck .help dd {
+		margin: 0;
+		display: flex;
+		gap: 4px;
+		justify-content: end;
+	}
+
+	.deck .help kbd {
+		font: inherit;
+		font-size: 13px;
+		padding: 1px 7px;
+		border-radius: 6px;
+		background: var(--ds-gray-100);
+		box-shadow: var(--ds-shadow-border);
+		color: var(--color-text);
+	}
+
+	.deck .blackout {
+		position: fixed;
+		inset: 0;
+		background: #000;
+		cursor: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.deck .slide,
+		.deck .slide.is-active,
+		.deck .progress i {
+			transition: none;
+			transform: none;
+		}
+	}
+
+	/* print or save as pdf, one slide per page */
+	@media print {
+		@page {
+			size: 1280px 720px;
+			margin: 0;
+		}
+
+		html:has(.deck) {
+			overflow: visible;
+		}
+
+		.deck {
+			position: static;
+			display: block;
+		}
+
+		.deck .stage {
+			width: 1280px;
+			height: auto;
+			aspect-ratio: auto;
+			container-type: inline-size;
+			overflow: visible;
+		}
+
+		.deck .slide {
+			position: relative;
+			height: 720px;
+			opacity: 1;
+			visibility: visible;
+			transform: none;
+			break-after: page;
+		}
+
+		.deck :is(.stage-meta, .progress, .controls, .help, .blackout) {
+			display: none;
+		}
+	}
+</style>

@@ -30,6 +30,7 @@ const STATIC_DESTINATIONS = new Set([
 	"/",
 	"/writings",
 	"/thoughts",
+	"/talks",
 	"/me",
 	"/qr",
 	"/hi",

@@ -1,0 +1,104 @@
+---
+// a bar chart that grows and counts up when the slide opens
+interface Props {
+	bars: { label: string; value: number; muted?: boolean }[];
+	caption?: string;
+}
+
+const { bars, caption } = Astro.props;
+const max = Math.max(...bars.map((b) => b.value));
+---
+
+<figure class='bars' data-bars>
+	{bars.map((bar) => (
+		<div class:list={['bar', { muted: bar.muted }]}>
+			<span class='label'>{bar.label}</span>
+			<span class='track'>
+				<i style={`--w:${((bar.value / max) * 88).toFixed(1)}%`}></i>
+				<span class='n' data-n={bar.value}>{bar.value.toLocaleString('en-US')}</span>
+			</span>
+		</div>
+	))}
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+	for (const chart of document.querySelectorAll<HTMLElement>("[data-bars]")) {
+		const slide = chart.closest(".slide");
+		const nums = [...chart.querySelectorAll<HTMLElement>(".n")];
+		slide?.addEventListener("slide:enter", () => {
+			chart.classList.remove("grown");
+			for (const n of nums) n.textContent = "0";
+			requestAnimationFrame(() => {
+				chart.classList.add("grown");
+				const start = performance.now();
+				const tick = (now: number) => {
+					const p = Math.min(1, (now - start) / 1100);
+					const ease = 1 - (1 - p) ** 3;
+					for (const n of nums) {
+						n.textContent = Math.round(Number(n.dataset.n) * ease).toLocaleString("en-US");
+					}
+					if (p < 1) requestAnimationFrame(tick);
+				};
+				requestAnimationFrame(tick);
+			});
+		});
+	}
+</script>
+
+<style>
+	.bars {
+		margin: 0;
+		display: grid;
+		gap: 2.2cqw;
+	}
+
+	.bar {
+		display: grid;
+		grid-template-columns: 22cqw 1fr;
+		align-items: center;
+		gap: 2cqw;
+	}
+
+	.track {
+		display: flex;
+		align-items: center;
+		gap: 2cqw;
+	}
+
+	.track i {
+		display: block;
+		height: 4.2cqw;
+		width: var(--w);
+		border-radius: 0.6cqw;
+		background: var(--color-accent-writing);
+		transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.bars:not(.grown) .track i {
+		width: 0;
+		transition: none;
+	}
+
+	.muted .track i {
+		background: var(--ds-gray-500);
+	}
+
+	.n {
+		font-size: 3.2cqw;
+		color: var(--color-text);
+		letter-spacing: -0.03em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	figcaption {
+		font-size: 1.6cqw;
+		color: var(--color-text-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track i {
+			transition: none;
+		}
+	}
+</style>

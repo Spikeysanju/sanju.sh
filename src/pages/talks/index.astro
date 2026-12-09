@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Poster from "@components/site/poster.astro";
+import SiteLayout from "@layouts/site-layout.astro";
+
+const talks = (await getCollection("talk")).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const month = (date: Date) =>
+	date.toLocaleDateString("en-US", {
+		month: "short",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+---
+
+<SiteLayout
+	title='Talks'
+	description='Talks by Sanju Sivalingam on design, engineering, AI and building software, each one a full screen HTML deck.'
+	section='talks'>
+	<h1 class='sr-only'>Talks</h1>
+	<div class='grid grid-cols-1 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(320px,388px))] sm:gap-[30px]'>
+		{talks.map((talk, i) => (
+			<Poster
+				name={talk.data.title}
+				poster={talk.data.poster ?? talk.data.title}
+				outcome={talk.data.event ?? 'A talk by Sanju'}
+				url={`/talks/${talk.id}`}
+				bg={talk.data.bg}
+				fg={talk.data.fg}
+				seed={i + 1}
+				meta={month(talk.data.date)}
+				landscape
+			/>
+		))}
+	</div>
+</SiteLayout>

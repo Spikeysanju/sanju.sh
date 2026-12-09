@@ -1,0 +1,245 @@
+---
+// a pretend dukoi deploy that plays inside the slide. press next or the
+// button to run it, the terminal and the phone move together.
+interface Props {
+	app?: string;
+}
+
+const { app = "hello-api" } = Astro.props;
+---
+
+<div class='demo' data-demo data-steps='1'>
+	<div class='term' data-term></div>
+	<div class='side'>
+		<div class='phone'>
+			<div class='screen'>
+				<div><span class='dim'>Dukoi</span><b>{app}</b></div>
+				<div class='secs' data-secs>0.0s</div>
+				<div class='releases'>
+					<span><i class='dot live' data-old></i>release 0003</span>
+					<span><i class='dot' data-new></i>release 0004</span>
+				</div>
+			</div>
+		</div>
+		<button type='button' class='run' data-run>Run dukoi deploy</button>
+	</div>
+</div>
+
+<script>
+	const LINES: [number, string, string?][] = [
+		[0, "$ dukoi deploy", "cmd"],
+		[500, "building typescript"],
+		[1300, "packing bundle 412 KB"],
+		[2100, "sending over Wi-Fi"],
+		[3000, "booting release 0004 on port 3004"],
+		[4600, "healthy on PORT, switching traffic"],
+		[5400, "stopping release 0003"],
+		[6100, "✓ live in 6.1s", "ok"],
+	];
+
+	for (const demo of document.querySelectorAll<HTMLElement>("[data-demo]")) {
+		const slide = demo.closest(".slide");
+		const term = demo.querySelector<HTMLElement>("[data-term]");
+		const secs = demo.querySelector<HTMLElement>("[data-secs]");
+		const oldDot = demo.querySelector<HTMLElement>("[data-old]");
+		const newDot = demo.querySelector<HTMLElement>("[data-new]");
+		const run = demo.querySelector<HTMLButtonElement>("[data-run]");
+		const cwd = `~/${demo.querySelector("b")?.textContent ?? "app"}`;
+		let timers: number[] = [];
+
+		const reset = () => {
+			for (const t of timers) clearTimeout(t);
+			timers = [];
+			if (term) {
+				term.replaceChildren();
+				const line = document.createElement("div");
+				line.className = "cmd";
+				line.textContent = cwd;
+				term.appendChild(line);
+			}
+			if (secs) secs.textContent = "0.0s";
+			if (oldDot) oldDot.className = "dot live";
+			if (newDot) newDot.className = "dot";
+			if (run) run.disabled = false;
+		};
+
+		const play = () => {
+			reset();
+			if (run) run.disabled = true;
+			const start = Date.now();
+			const clock = () => {
+				const s = Math.min(6.1, (Date.now() - start) / 1000);
+				if (secs) secs.textContent = `${s.toFixed(1)}s`;
+				if (s < 6.1) timers.push(window.setTimeout(clock, 80));
+			};
+			clock();
+			for (const [at, text, kind] of LINES) {
+				timers.push(
+					window.setTimeout(() => {
+						const line = document.createElement("div");
+						if (kind) line.className = kind;
+						line.textContent = text;
+						term?.appendChild(line);
+						if (at === 3000 && newDot) newDot.className = "dot boot";
+						if (at === 5400) {
+							if (newDot) newDot.className = "dot live";
+							if (oldDot) oldDot.className = "dot";
+						}
+					}, at),
+				);
+			}
+		};
+
+		reset();
+		slide?.addEventListener("slide:enter", reset);
+		slide?.addEventListener("slide:step", (e) => {
+			if ((e as CustomEvent<{ step: number }>).detail.step === 1) play();
+			else reset();
+		});
+		run?.addEventListener("click", (e) => {
+			e.stopPropagation();
+			slide?.dispatchEvent(new CustomEvent("slide:request-step", { detail: { step: 1 } }));
+		});
+	}
+</script>
+
+<style>
+	.demo {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: 1.15fr 1fr;
+		gap: 5cqw;
+	}
+
+	.term {
+		height: 100%;
+		overflow: hidden;
+		padding: 2.4cqw 2.6cqw;
+		border-radius: 1cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+		font: 1.6cqw/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: var(--color-text);
+	}
+
+	.term :global(div) {
+		animation: line-in 0.25s both;
+	}
+
+	.term :global(.cmd) {
+		color: var(--color-text-muted);
+	}
+
+	.term :global(.ok) {
+		color: #22c55e;
+	}
+
+	.side {
+		min-height: 0;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		justify-items: center;
+		gap: 2cqw;
+	}
+
+	.phone {
+		height: 100%;
+		aspect-ratio: 10 / 17;
+		padding: 0.7cqw;
+		border-radius: 3cqw;
+		background: var(--color-text);
+		box-shadow: 0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.35);
+	}
+
+	.screen {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 2.2cqw 1.8cqw;
+		border-radius: 2.4cqw;
+		background: var(--color-bg);
+		font-size: 1.35cqw;
+	}
+
+	.screen b {
+		display: block;
+		font-size: 2cqw;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+	}
+
+	.screen .dim {
+		color: var(--color-text-muted);
+	}
+
+	.secs {
+		font-size: 5cqw;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--color-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.releases {
+		display: grid;
+		gap: 1cqw;
+	}
+
+	.releases span {
+		white-space: nowrap;
+		display: flex;
+		align-items: center;
+		gap: 0.8cqw;
+	}
+
+	.dot {
+		flex: none;
+		width: 1cqw;
+		height: 1cqw;
+		border-radius: 50%;
+		background: var(--ds-gray-500);
+		transition: background 0.3s;
+	}
+
+	.dot:global(.live) {
+		background: #22c55e;
+		box-shadow: 0 0 0 0.5cqw rgb(34 197 94 / 0.25);
+	}
+
+	.dot:global(.boot) {
+		background: #f97316;
+		animation: pulse 1s infinite;
+	}
+
+	.run {
+		border: 0;
+		border-radius: 99px;
+		padding: 0.9cqw 2cqw;
+		background: var(--color-text);
+		color: var(--color-bg);
+		font: inherit;
+		font-size: 1.5cqw;
+		cursor: pointer;
+	}
+
+	.run:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	@keyframes line-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.4cqw);
+		}
+	}
+
+	@keyframes pulse {
+		50% {
+			opacity: 0.3;
+		}
+	}
+</style>
