@@ -1,7 +1,7 @@
 ---
-import { BaseHead } from "@components/seo";
+import Clock from "@components/site/clock.astro";
 import { SITE_URL } from "@data/index";
-import RootLayout from "@layouts/root-layout.astro";
+import CardLayout from "@layouts/card-layout.astro";
 import { renderSVG } from "uqr";
 
 // the code points at the contact card, not this page, so whoever scans lands
@@ -9,67 +9,66 @@ import { renderSVG } from "uqr";
 const target = `${SITE_URL}/hi`;
 const qrSvg = renderSVG(target, {
 	ecc: "M",
-	border: 2,
+	border: 0,
 	pixelSize: 10,
 	whiteColor: "#ffffff",
-	blackColor: "#000000",
+	blackColor: "#171717",
 });
 ---
 
-<!doctype html>
-<html lang='en'>
-	<head>
-		<BaseHead
-			title='scan to say hi'
-			description='scan to save sanju sivalingam as a contact.'
-			noindex={true}
+<CardLayout
+	title='Scan to say hi'
+	description='Scan to save Sanju Sivalingam as a contact.'
+	noindex={true}>
+	<header class='flex justify-between gap-4'>
+		<p>
+			<a href='/'>Sanju Sivalingam</a><br />
+			<span class='dim'>Designer, engineer, founder at ThisUX</span>
+		</p>
+	</header>
+
+	<div class='flex flex-1 flex-col items-center justify-center py-12'>
+		<a
+			href='/hi'
+			aria-label='Open sanju.sh/hi, my contact card'
+			class='qr block w-full max-w-[320px] aspect-square rounded-[28px] bg-white p-6 shadow-(--ds-shadow-border) transition-transform active:scale-[0.98] [&>svg]:block [&>svg]:size-full'
+			set:html={qrSvg}
 		/>
-	</head>
+		<p class='mt-6 text-center'>
+			Point your camera here<br />
+			<span class='dim'>It opens my contact card</span>
+		</p>
+	</div>
 
-	<RootLayout>
-		<main
-			class='flex flex-col items-center justify-center gap-8 w-full min-h-[calc(100svh-5rem)] lowercase'>
-			<div class='flex flex-col items-center gap-1 text-center'>
-				<h1
-					class='text-[min(10vw,48px)] font-medium leading-[0.9] tracking-[-2px]'>
-					sanju sivalingam
-				</h1>
-				<p class='type-body text-[var(--color-text-secondary)]'>
-					designer, engineer, founder at thisux
-				</p>
-			</div>
+	<footer class='flex justify-between gap-4'>
+		<p>
+			<span class='dim'>Or open</span><br />
+			<a class='link' href='/hi'>sanju.sh/hi</a>
+		</p>
+		<p class='text-right'>
+			<span class='dim'>Chennai, India</span><br />
+			<Clock />
+		</p>
+	</footer>
+</CardLayout>
 
-			<a
-				href='/hi'
-				aria-label='sanju.sh/hi, scan to open contact card'
-				class='block w-full max-w-[min(80vw,360px)] aspect-square rounded-3xl overflow-hidden bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] [&>svg]:block [&>svg]:w-full [&>svg]:h-full'
-				set:html={qrSvg}
-			/>
+<script>
+	// keep the screen on while someone is scanning
+	let lock: WakeLockSentinel | null = null;
 
-			<p class='type-meta text-center'>
-				scan with your camera to save my contact
-			</p>
-		</main>
-	</RootLayout>
-
-	<script>
-		// keep the screen on while someone is scanning
-		let lock: WakeLockSentinel | null = null;
-
-		async function keepAwake() {
-			if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-			try {
-				lock = await navigator.wakeLock.request('screen');
-			} catch {
-				lock = null;
-			}
+	async function keepAwake() {
+		if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+		try {
+			lock = await navigator.wakeLock.request('screen');
+		} catch {
+			lock = null;
 		}
+	}
 
-		document.addEventListener('visibilitychange', () => {
-			if (document.visibilityState === 'visible' && !lock) keepAwake();
-			if (document.visibilityState === 'hidden') lock = null;
-		});
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible' && !lock) keepAwake();
+		if (document.visibilityState === 'hidden') lock = null;
+	});
 
-		keepAwake();
-	</script>
-</html>
+	keepAwake();
+</script>
