@@ -1,0 +1,58 @@
+---
+import { CommandPalette, Haptics } from "@components/misc";
+// biome-ignore lint/style/useImportType: also rendered in the template
+import { BaseHead } from "@components/seo";
+import type { ComponentProps } from "astro/types";
+
+// one quiet column for the pages people open on a phone after we meet
+// (/qr and /hi). same type and greys as the main site, without the sidebar.
+type Props = ComponentProps<typeof BaseHead>;
+---
+
+<!doctype html>
+<html lang='en'>
+	<head>
+		<BaseHead {...Astro.props} />
+	</head>
+
+	<body class='card-page'>
+		<main class='card-main mx-auto flex min-h-svh w-full max-w-[448px] flex-col'>
+			<slot />
+		</main>
+
+		<CommandPalette />
+		<Haptics />
+	</body>
+</html>
+
+<style is:global>
+	.card-page {
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 1.55;
+		letter-spacing: -0.005em;
+		text-transform: none;
+	}
+
+	/* padding sits on main so the column fills the screen without scrolling */
+	.card-main {
+		padding: 24px 24px max(32px, env(safe-area-inset-bottom));
+	}
+
+	.card-page .dim {
+		color: var(--color-text-muted);
+	}
+
+	.card-page a.link {
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.24em;
+		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+		transition: color 0.2s, text-decoration-color 0.2s;
+	}
+
+	.card-page a.link:hover {
+		color: var(--color-text);
+		text-decoration-color: currentColor;
+	}
+</style>
