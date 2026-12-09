@@ -1,11 +1,11 @@
 export const SITE_TITLE = "Sanju Sivalingam";
 export const SITE_DESCRIPTION =
-	"sanju sivalingam — designer and founder of thisux. writing on product, design, and building software that works.";
+	"Sanju Sivalingam is a designer, engineer and founder of ThisUX. Writing on product, design, AI and building software that works.";
 export const SITE_URL = "https://sanju.sh";
 export const SITE_IMAGE = "/images/ogimage.png";
 export const TWITTER_HANDLE = "@spikeysanju";
 export const AUTHOR_NAME = "Sanju Sivalingam";
-export const AUTHOR_JOB_TITLE = "designer, founder";
+export const AUTHOR_JOB_TITLE = "Designer, engineer and founder";
 export const AUTHOR_IMAGE = "/images/sanju.png";
 export const AUTHOR_EMAIL = "work@sanju.sh";
 /** e.164, used for whatsapp and the saved contact */
