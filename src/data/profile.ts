@@ -48,6 +48,8 @@ export const knowsAbout = [
 	"Product design",
 	"UX design",
 	"Design engineering",
+	"Software engineering",
+	"AI engineering",
 	"AI agents",
 	"Android agents",
 	"Mobile development",
