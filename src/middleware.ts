@@ -25,14 +25,16 @@ let liveSlugs: Set<string> | null = null;
 async function getLiveSlugs(): Promise<Set<string>> {
 	if (liveSlugs) return liveSlugs;
 
-	const [writings, thoughts] = await Promise.all([
+	const [writings, thoughts, talks] = await Promise.all([
 		getCollection("writing"),
 		getCollection("thought"),
+		getCollection("talk"),
 	]);
 
 	liveSlugs = new Set([
 		...writings.map((post) => post.id),
 		...thoughts.map((post) => post.id),
+		...talks.map((talk) => `talks/${talk.id}`),
 	]);
 	return liveSlugs;
 }

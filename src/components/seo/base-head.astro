@@ -50,7 +50,11 @@ const markdownAlternateUrl = noindex
 	? null
 	: isHome
 		? `${SITE_URL}/index.md`
-		: pathname === "/me" || pathname === "/writings" || pathname === "/thoughts"
+		: pathname === "/me" ||
+				pathname === "/writings" ||
+				pathname === "/thoughts" ||
+				pathname === "/talks" ||
+				pathname.startsWith("/talks/")
 			? `${canonicalURL}.md`
 			: type === "article"
 				? `${canonicalURL}.md`
