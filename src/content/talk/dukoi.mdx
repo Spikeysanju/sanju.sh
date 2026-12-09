@@ -1,0 +1,339 @@
+---
+title: "There's a server in your drawer"
+description: "A talk on Dukoi. How an old Android phone becomes a real server with six second deploys, apps that stay up and a public URL in one command."
+date: 2026-12-09
+poster: "There's a\nserver in\nyour drawer"
+bg: "#ff5a1f"
+fg: "#fff"
+---
+
+import { Bars, CodeSteps, DeployDemo, DiagramBuild, Notes, Qr, Steps } from "@components/talk";
+
+# There's a server in your drawer
+
+Sanju Sivalingam
+
+<Notes>
+
+No joke to open. Hold the phone up and let the room look at it for a second before saying anything.
+
+</Notes>
+
+---
+
+By the end of this talk you'll know how to turn the phone in your drawer into a real server, and why you'd want to.
+
+<Notes>
+
+This is the promise. Say it slowly. Everything after this pays it off.
+
+</Notes>
+
+---
+
+Who has an old phone at home that still works?
+
+<Notes>
+
+Ask and actually wait. Count to seven in your head. Most hands go up. Then say "that's a server you already paid for".
+
+</Notes>
+
+---
+
+## Your old phone beats a $5 server
+
+|  | A $5 server | Your old phone |
+| --- | --- | --- |
+| Each month | $5 | $0 |
+| CPU | 1 core | 8 cores |
+| Memory | 1 GB | 6 GB |
+| Storage | 25 GB | 128 GB |
+| Power cut | Goes down | Built-in battery |
+
+<Notes>
+
+A 2019 flagship. It pulls 2 to 5 watts and you already own it.
+
+</Notes>
+
+---
+
+## What this is and what it isn't
+
+<Steps>
+
+- It is a real server for small personal software
+- It is bots, APIs, sites and agents that run all day
+- It isn't your production cloud
+- It isn't a hacky Termux setup
+
+</Steps>
+
+<Notes>
+
+Build a fence around the idea so nobody spends the talk thinking "but would you run a bank on it".
+
+</Notes>
+
+---
+
+## Three things make it work
+
+<Steps>
+
+1. Deploys that take seconds
+2. Apps that stay up
+3. A public URL with no router setup
+
+</Steps>
+
+<Notes>
+
+This is the outline. Come back to these three at every section break and again at the end.
+
+</Notes>
+
+---
+
+Idea one
+
+# Deploys that take seconds
+
+---
+
+## How it fits together
+
+<div class="cols">
+
+<DiagramBuild groups={[["Laptop", "CLI"], ["Phone", "Daemon", "Node", "DB", "L_CLI_Daemon_0", "L_Daemon_Node_0", "L_Node_DB_0"], ["Network", "Tunnel", "Pub", "L_Node_Tunnel_0", "L_Tunnel_Pub_0"]]} flow>
+
+```mermaid
+flowchart TB
+  subgraph Laptop
+    CLI[dukoi cli]:::blue
+  end
+  subgraph Phone
+    direction LR
+    Daemon[foreground service]:::amber
+    Node[node 24 apps]:::amber
+    DB[(valkey & pglite)]:::purple
+  end
+  subgraph Network
+    direction LR
+    Tunnel[cloudflare tunnel]:::green
+    Pub[public https url]:::green
+  end
+  CLI --> Daemon
+  Daemon --> Node
+  Node --> DB
+  Node --> Tunnel
+  Tunnel --> Pub
+```
+
+</DiagramBuild>
+
+<Steps>
+
+- Your laptop builds and ships the bundle
+- The phone runs it and keeps it alive
+- A tunnel gives it a public URL
+
+</Steps>
+
+</div>
+
+<Notes>
+
+Laptop, then phone, then network. The last press turns the traffic on so people can follow a request end to end.
+
+</Notes>
+
+---
+
+## Two commands to start
+
+<CodeSteps lines="1|2|4">
+
+```sh
+curl -fsSL https://dukoi.com/install | sh
+dukoi pair
+# then, in any node project
+dukoi deploy
+```
+
+</CodeSteps>
+
+<Notes>
+
+Install, then pair. Pairing is a six digit code and one tap on the phone. No passwords and it stays on your Wi-Fi.
+
+</Notes>
+
+---
+
+## Six seconds to live
+
+<DeployDemo app="hello-api" />
+
+<Notes>
+
+Press next to run it. The phone never runs npm. The laptop builds, packs and ships the bundle over Wi-Fi.
+
+</Notes>
+
+---
+
+Idea two
+
+# Apps that stay up
+
+---
+
+The obvious way works great until the screen turns off.
+
+<Notes>
+
+The near miss. Termux plus SSH plus a prayer. It runs fine on your desk, then Android kills it overnight to save battery and every phone maker adds its own app killer on top.
+
+</Notes>
+
+---
+
+## When Android kills your app
+
+```mermaid
+stateDiagram-v2
+  [*] --> Starting: dukoi deploy
+  Starting --> Healthy: answers on PORT
+  Healthy --> Running: traffic switched
+  Running --> Restarting: killed by android
+  Restarting --> Healthy: back in seconds
+  Running --> Stopped: dukoi stop
+```
+
+<Notes>
+
+Foreground service, tracks every child process, restarts in seconds, writes a log line saying why. Comes back after a reboot too.
+
+</Notes>
+
+---
+
+## Shipping without downtime
+
+<div class="cols">
+
+```mermaid
+sequenceDiagram
+  participant C as laptop
+  participant D as phone
+  participant R as new release
+  C->>D: dukoi deploy
+  D->>R: boot on new port
+  R-->>D: healthy on PORT
+  D->>R: switch traffic
+```
+
+<p>The old release keeps serving until the new one answers on <strong>PORT</strong>. Ship a bug and <code>dukoi rollback</code> puts you back in about a second.</p>
+
+</div>
+
+---
+
+Idea three
+
+# A public URL with no router setup
+
+---
+
+## Public in one command
+
+<Steps>
+
+- `dukoi expose` gives you an HTTPS link in seconds
+- Works behind CGNAT, home Wi-Fi and hotspots
+- Or point your own domain through Cloudflare
+
+</Steps>
+
+---
+
+## How much a spare phone can take
+
+<Bars
+	bars={[
+		{ label: "On Wi-Fi", value: 4544 },
+		{ label: "Through a tunnel", value: 2800 },
+		{ label: "Hot after 10 min", value: 2690, muted: true },
+	]}
+	caption="Requests per second on a Nothing A024 with dukoi bench"
+/>
+
+<Notes>
+
+13 ms p99 on Wi-Fi. Even at 39 degrees after ten minutes of load it holds up. Run dukoi bench on your own phone and compare at dukoi.com/bench.
+
+</Notes>
+
+---
+
+## What people run on it
+
+<div class="cols">
+
+<ul>
+<li>Telegram bots</li>
+<li>MCP servers for your AI</li>
+<li>Notes APIs with a real database</li>
+</ul>
+
+<ul>
+<li>Webhook inboxes</li>
+<li>Uptime watchers</li>
+<li>Cron jobs</li>
+</ul>
+
+</div>
+
+<Notes>
+
+Valkey and real Postgres run right next to the apps. When hosting is free and deploys take six seconds, you start building small personal software again.
+
+</Notes>
+
+---
+
+## Three things make it work
+
+1. Deploys that take seconds
+2. Apps that stay up
+3. A public URL with no router setup
+
+<Notes>
+
+Cycle back. Same three, same words. This is what you want them to repeat to a friend.
+
+</Notes>
+
+---
+
+## What you can take home
+
+<div class="cols">
+
+<ul>
+<li>Your drawer already has a server in it</li>
+<li>Two commands and it's live</li>
+<li>It's free and open source</li>
+</ul>
+
+<Qr url="https://dukoi.com" label="dukoi.com" />
+
+</div>
+
+<Notes>
+
+Leave this slide up for questions. No thank you slide. End with "go find that phone" and a nod to the room.
+
+</Notes>

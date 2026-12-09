@@ -9,9 +9,15 @@ interface Props {
 	bg: string;
 	fg: string;
 	seed: number;
+	/** wide card for talks, same paper as the portrait home posters */
+	landscape?: boolean;
+	/** shown on the right under the card instead of the visit arrow */
+	meta?: string;
 }
 
-const { name, poster, outcome, url, bg, fg, seed } = Astro.props;
+const { name, poster, outcome, url, bg, fg, seed, landscape, meta } =
+	Astro.props;
+const external = /^https?:/.test(url);
 
 let state = seed * 7919 + 13;
 const rand = () => {
@@ -107,8 +113,8 @@ const paper = {
 };
 ---
 
-<a class='group block' href={url} target='_blank' rel='noopener'>
-	<div class='paper' data-paper={treatment} style={paper}>
+<a class='group block' href={url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+	<div class:list={['paper', { landscape }]} data-paper={treatment} style={paper}>
 		<i class='relief' aria-hidden='true'></i>
 		{treatment === 'dogear' && <i class='ear' aria-hidden='true'></i>}
 		<h2>{poster}</h2>
@@ -116,7 +122,11 @@ const paper = {
 	</div>
 	<div class='mt-3 flex justify-between gap-2 sm:mt-5'>
 		<span class='truncate'>{name}</span>
-		<span class='dim shrink-0 group-hover:text-(--color-text)'><span class='max-sm:hidden'>Visit</span><span class='sm:ml-3.5' aria-hidden='true'>↗</span></span>
+		{meta ? (
+			<span class='dim shrink-0 group-hover:text-(--color-text)'>{meta}<span class='ml-3.5' aria-hidden='true'>→</span></span>
+		) : (
+			<span class='dim shrink-0 group-hover:text-(--color-text)'><span class='max-sm:hidden'>Visit</span><span class='sm:ml-3.5' aria-hidden='true'>↗</span></span>
+		)}
 	</div>
 </a>
 
@@ -132,6 +142,11 @@ const paper = {
 		container-type: inline-size;
 		padding: 22px;
 		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.paper.landscape {
+		aspect-ratio: 16 / 9;
+		padding: 26px;
 	}
 
 	a:hover .paper {
@@ -222,6 +237,10 @@ const paper = {
 		font-weight: 500;
 		white-space: pre-line;
 		text-shadow: 0 0 0.5px currentColor;
+	}
+
+	.landscape h2 {
+		font-size: min(54px, 12cqi);
 	}
 
 	p {

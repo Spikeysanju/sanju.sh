@@ -8,7 +8,7 @@ import { AUTHOR_EMAIL, socialLinks } from "@data/index";
 import type { ComponentProps } from "astro/types";
 
 type Props = ComponentProps<typeof BaseHead> & {
-	section?: "writings" | "thoughts";
+	section?: "writings" | "thoughts" | "talks";
 };
 
 const { section, ...head } = Astro.props;
@@ -16,6 +16,7 @@ const { section, ...head } = Astro.props;
 const sections = [
 	{ id: "writings", label: "Writing" },
 	{ id: "thoughts", label: "Thoughts" },
+	{ id: "talks", label: "Talks" },
 ];
 const elsewhere = socialLinks.filter((link) => link.me);
 const companies = [
@@ -56,7 +57,7 @@ const isHome = !section;
 					))}
 				</p>
 				<p>
-					<span class:list={[!isHome && 'max-lg:hidden']}>I also write.<br /></span>
+					<span class:list={[!isHome && 'max-lg:hidden']}>I also write and give talks.<br /></span>
 					{sections.map(({ id, label }, i) => (
 						<>{i > 0 && <><br class='max-lg:hidden' /><span class='dim mx-[.45em] lg:hidden'>·</span></>}<a class='link dim' href={`/${id}`} aria-current={section === id ? 'page' : undefined}>{label}</a></>
 					))}
