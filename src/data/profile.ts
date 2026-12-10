@@ -12,7 +12,7 @@ export const CAL_URL = "https://cal.com/imsanju/15min";
 
 /** one line summary, used as the blockquote in llms.txt and the person description */
 export const AUTHOR_SUMMARY =
-	"Sanju Sivalingam is a designer, engineer and founder. Sanju runs ThisUX, a design-led product studio, works as a founding AI engineer at AGI Inc., and builds DunSocial, an AI social media agent.";
+	"Sanju Sivalingam is a designer, engineer and founder. Sanju runs ThisUX, a design-led product studio, and builds DunSocial, an AI social media agent.";
 
 export interface Organization {
 	name: string;
@@ -29,12 +29,6 @@ export const organizations: Organization[] = [
 		role: "Founder",
 		description:
 			"Design-led product studio that takes products from design to code",
-	},
-	{
-		name: "AGI Inc.",
-		url: "https://theagi.company",
-		role: "Founding AI Engineer",
-		description: "AI lab building a mobile personal agent",
 	},
 	{
 		name: "DunSocial",
@@ -65,7 +59,7 @@ export const quickFacts: Array<{ q: string; a: string }> = [
 	},
 	{
 		q: "What does Sanju do?",
-		a: "Sanju runs ThisUX, a design-led product studio that helps founders ship MVPs and full products, and is also a founding AI engineer at AGI Inc., working on a mobile personal agent.",
+		a: "Sanju runs ThisUX, a design-led product studio that helps founders ship MVPs and full products.",
 	},
 	{
 		q: "What has Sanju built?",
