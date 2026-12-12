@@ -13,6 +13,8 @@ export default defineConfig({
 		"/instagram": "https://instagram.com/imspikeysanju",
 		"/x": "https://x.com/spikeysanju",
 		"/twitter": "https://x.com/spikeysanju",
+		// the old a2ui deck, replaced by the sticker one
+		"/talks/agent-to-ui": "/talks/let-the-agent-draw",
 	},
 	vite: {
 		plugins: [tailwindcss()],
