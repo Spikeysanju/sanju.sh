@@ -1,0 +1,59 @@
+---
+// a cloud of pill tags. a pill with a colour is filled, one without is just
+// an outline. with steps, each pill comes in on its own key press
+interface Props {
+	items: (string | [string, string])[];
+	steps?: boolean;
+	big?: boolean;
+}
+
+const { items, steps, big } = Astro.props;
+---
+
+<div class:list={["pills", { big }]}>
+	{items.map((item, i) => {
+		const [text, color] = Array.isArray(item) ? item : [item];
+		return (
+			<span
+				class:list={["pill", { filled: color }]}
+				style={color ? `--c: var(--sticker-${color}, ${color})` : undefined}
+				data-step={steps ? String(i + 1) : undefined}
+			>
+				{text}
+			</span>
+		);
+	})}
+</div>
+
+<style>
+	.pills {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.2cqw 1cqw;
+		max-width: 86%;
+		margin: 0 auto;
+	}
+
+	.pill {
+		padding: 0.9cqw 2.4cqw 1cqw;
+		border: 0.14cqw solid #fff;
+		border-radius: 99px;
+		color: #fff;
+		font-size: 3.4cqw;
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+	}
+
+	.big .pill {
+		font-size: 4.2cqw;
+	}
+
+	.pill.filled {
+		background: var(--c);
+		border-color: var(--c);
+		color: #111;
+	}
+</style>

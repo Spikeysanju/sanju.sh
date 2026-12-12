@@ -1,0 +1,123 @@
+---
+// stacked labels, each with a coloured square and a dot, like a menu. the
+// active one lights up with a cursor on it. with walk, each key press moves
+// the cursor down one row
+interface Props {
+	items: string[];
+	colors?: string[];
+	active?: number;
+	walk?: boolean;
+}
+
+const {
+	items,
+	colors = ["orange", "pink", "yellow", "lime"],
+	active,
+	walk,
+} = Astro.props;
+---
+
+<div class='labels' data-labels data-walk={walk ? "" : undefined} data-steps={walk ? items.length : undefined}>
+	{items.map((text, i) => (
+		<div
+			class:list={["label", { "is-on": i === active }]}
+			style={`--c: var(--sticker-${colors[i % colors.length]}, ${colors[i % colors.length]})`}
+		>
+			<span class='label-dot'><i></i></span>
+			<span class='label-text'>
+				{text}
+				<svg class='cursor' viewBox='0 0 24 24' aria-hidden='true'>
+					<path d='M4 2l15 11-6.6 1.2L16 21.5l-3 1.4-3.6-7.3L4 20z' />
+				</svg>
+			</span>
+		</div>
+	))}
+</div>
+
+<script>
+	for (const box of document.querySelectorAll<HTMLElement>("[data-labels][data-walk]")) {
+		const rows = [...box.querySelectorAll(".label")];
+		box.closest(".slide")?.addEventListener("slide:step", (e) => {
+			const { step } = (e as CustomEvent<{ step: number }>).detail;
+			rows.forEach((row, i) => row.classList.toggle("is-on", i === step - 1));
+		});
+	}
+</script>
+
+<style>
+	.labels {
+		display: grid;
+		gap: 0.9cqw;
+		justify-content: center;
+		justify-items: start;
+	}
+
+	.label {
+		display: flex;
+		align-items: stretch;
+		font-size: 4.6cqw;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.035em;
+	}
+
+	.label-dot {
+		display: grid;
+		place-items: center;
+		width: 7cqw;
+		background: var(--c);
+		transition: background 0.3s;
+	}
+
+	.label-dot i {
+		width: 2.4cqw;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--c) 25%, #000);
+		transition: background 0.3s;
+	}
+
+	.label-text {
+		position: relative;
+		padding: 1.4cqw 2.4cqw 1.6cqw;
+		background: #ececec;
+		color: #111;
+		transition:
+			background 0.3s,
+			color 0.3s;
+	}
+
+	.label.is-on .label-dot {
+		background: color-mix(in srgb, var(--c) 30%, #000);
+	}
+
+	.label.is-on .label-dot i {
+		background: var(--c);
+	}
+
+	.label.is-on .label-text {
+		background: var(--c);
+		color: #fff;
+	}
+
+	.cursor {
+		position: absolute;
+		right: -1.4cqw;
+		bottom: -2.2cqw;
+		width: 4cqw;
+		fill: #111;
+		stroke: #fff;
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+		opacity: 0;
+		transform: translate(1cqw, 1cqw);
+		transition:
+			opacity 0.3s,
+			transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.label.is-on .cursor {
+		opacity: 1;
+		transform: none;
+	}
+</style>

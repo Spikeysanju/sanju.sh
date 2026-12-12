@@ -8,3 +8,6 @@ export { default as DeployDemo } from "./deploy-demo.astro";
 export { default as ChatVsUi } from "./chat-vs-ui.astro";
 export { default as AgentDemo } from "./agent-demo.astro";
 export { default as PhoneVideo } from "./phone-video.astro";
+export { default as Stickers } from "./stickers.astro";
+export { default as Pills } from "./pills.astro";
+export { default as Labels } from "./labels.astro";

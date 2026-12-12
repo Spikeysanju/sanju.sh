@@ -1,0 +1,163 @@
+/* the sticker look for talk decks. black, huge bold white type, and loud
+   sticker colours. turn it on with `theme: sticker` in the talk's frontmatter */
+
+.deck[data-theme="sticker"] {
+	--sticker-pink: #ff4f9a;
+	--sticker-orange: #ff6a1f;
+	--sticker-green: #13ad7e;
+	--sticker-yellow: #ffcf1f;
+	--sticker-teal: #4fd8cf;
+	--sticker-lilac: #f2a2f7;
+	--sticker-mint: #b7e0dd;
+	--sticker-lime: #8bb52a;
+	--sticker-white: #ececec;
+	--color-bg: #121112;
+	--color-text: #fff;
+	--color-text-secondary: #d9d9d9;
+	--color-text-muted: #8a8a8a;
+	--color-accent-writing: var(--sticker-yellow);
+	background: var(--color-bg);
+}
+
+.deck[data-theme="sticker"] .slide {
+	color: var(--color-text-secondary);
+	font-size: 2.9cqw;
+}
+
+.deck[data-theme="sticker"] .slide :is(h1, h2, h3) {
+	font-weight: 700;
+	letter-spacing: -0.05em;
+}
+
+.deck[data-theme="sticker"] .slide h2 {
+	font-size: 5.6cqw;
+	line-height: 0.95;
+}
+
+.deck[data-theme="sticker"] .slide strong {
+	font-weight: 700;
+}
+
+/* section slides. the small line on top turns into a yellow pill */
+.deck[data-theme="sticker"] .slide:has(> h1) {
+	justify-content: center;
+	align-items: flex-start;
+}
+
+.deck[data-theme="sticker"] .slide h1 {
+	font-size: 12cqw;
+	line-height: 0.88;
+	letter-spacing: -0.055em;
+}
+
+.deck[data-theme="sticker"] .slide:has(> h1) > p:first-child {
+	padding: 0.8cqw 2.4cqw 0.9cqw;
+	border-radius: 99px;
+	background: var(--sticker-yellow);
+	color: #111;
+	font-size: 2.4cqw;
+	transform: rotate(-3deg);
+}
+
+.deck[data-theme="sticker"] .slide:has(> h1):nth-of-type(3n + 1) > p:first-child {
+	background: var(--sticker-pink);
+	transform: rotate(2deg);
+}
+
+.deck[data-theme="sticker"] .slide:has(> h1):nth-of-type(3n + 2) > p:first-child {
+	background: var(--sticker-teal);
+}
+
+/* statement slides, huge and bold */
+.deck[data-theme="sticker"] .slide:not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type) > p {
+	font-size: 7.4cqw;
+	font-weight: 700;
+	line-height: 0.95;
+	letter-spacing: -0.05em;
+	max-width: 92%;
+}
+
+/* lists get chunky coloured squares instead of dots */
+.deck[data-theme="sticker"] .slide :is(ul, ol) {
+	gap: 1.8cqw;
+}
+
+.deck[data-theme="sticker"] .slide li {
+	padding-left: 4.4cqw;
+	color: #fff;
+}
+
+.deck[data-theme="sticker"] .slide ul > li::before {
+	left: 0;
+	top: 0.18em;
+	width: 2.6cqw;
+	height: 2.6cqw;
+	border-radius: 0.4cqw;
+	background: radial-gradient(circle, rgb(0 0 0 / 0.55) 0 0.45cqw, transparent 0.5cqw) var(--sticker-orange);
+}
+
+.deck[data-theme="sticker"] .slide ul > li:nth-child(4n + 2)::before {
+	background-color: var(--sticker-pink);
+}
+
+.deck[data-theme="sticker"] .slide ul > li:nth-child(4n + 3)::before {
+	background-color: var(--sticker-yellow);
+}
+
+.deck[data-theme="sticker"] .slide ul > li:nth-child(4n)::before {
+	background-color: var(--sticker-lime);
+}
+
+.deck[data-theme="sticker"] .steps li.is-waiting {
+	opacity: 0.1;
+}
+
+/* tables */
+.deck[data-theme="sticker"] .slide :is(th, td) {
+	padding: 1.4cqw 1.2cqw 1.4cqw 0;
+	border-bottom: 0.12cqw solid #333;
+}
+
+.deck[data-theme="sticker"] .slide td:first-child {
+	color: var(--color-text-muted);
+}
+
+.deck[data-theme="sticker"] .slide th:nth-child(2) {
+	color: var(--sticker-teal);
+}
+
+.deck[data-theme="sticker"] .slide th:last-child {
+	color: var(--sticker-yellow);
+}
+
+/* diagrams and code sit on a slightly lifted black card */
+.deck[data-theme="sticker"] .slide .ondine-diagram {
+	--ondine-bg: #1b1a1b;
+	--ondine-surface: #242324;
+	background: #1b1a1b;
+	border-radius: 1.6cqw;
+	box-shadow: none;
+}
+
+.deck[data-theme="sticker"] .slide pre.astro-code {
+	border-radius: 1.6cqw;
+	background: #1b1a1b !important;
+}
+
+/* end slide */
+.deck[data-theme="sticker"] .slide .cols.end .site {
+	font-weight: 700;
+	font-size: 11cqw;
+	letter-spacing: -0.055em;
+}
+
+.deck[data-theme="sticker"] .progress i {
+	background: var(--sticker-yellow);
+	opacity: 1;
+}
+
+/* the code sits in its own block so the bigger slide text doesn't stretch
+   every line apart */
+.deck[data-theme="sticker"] .slide pre.astro-code code {
+	display: block;
+}

@@ -171,6 +171,27 @@ export function cleanTalkForLlm(rawBody = ""): string {
 			const url = extractAttr(attrs, "url");
 			return url ? `QR code linking to ${url}` : "";
 		})
+		// sticker headlines, pills and labels become their words
+		.replace(/<Stickers\b([^>]*)\/>/g, (_m, attrs: string) => {
+			const title = extractAttr(attrs, "title") ?? "";
+			const tags = [...attrs.matchAll(/\["([^"]+)",\s*"[^"]+"\]/g)].map(
+				([, t]) => t,
+			);
+			return [`**${title}**`, tags.length ? `(${tags.join(", ")})` : ""].join(
+				"\n\n",
+			);
+		})
+		.replace(/<(?:Pills|Labels)\b([^>]*)\/>/g, (_m, attrs: string) => {
+			const items = attrs.match(/items=\{\[([\s\S]*)\]\}/)?.[1] ?? "";
+			return [...items.matchAll(/"((?:[^"\\]|\\.)+)"/g)]
+				.map(([, t]) => t.replace(/\\"/g, '"'))
+				.filter(
+					(t) =>
+						!/^(pink|orange|green|yellow|teal|lilac|mint|lime|white)$/.test(t),
+				)
+				.map((t) => `- ${t}`)
+				.join("\n");
+		})
 		.replace(
 			/<DeployDemo\b[^>]*\/>/g,
 			"(A live demo of `dukoi deploy` plays here.)",

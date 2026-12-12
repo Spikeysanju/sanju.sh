@@ -1,0 +1,145 @@
+---
+// a big bold headline with colourful stickers slapped around it. each
+// sticker pops in when the slide opens. items are [text, colour] pairs
+interface Props {
+	title: string;
+	items: [string, string][];
+	/** smaller headline for longer lines */
+	small?: boolean;
+}
+
+const { title, items, small } = Astro.props;
+
+// spots around the edge of the slide, in % of the box, with a tilt
+const spots = [
+	[13, 16, -12],
+	[33, 9, 7],
+	[76, 12, 9],
+	[90, 42, -8],
+	[11, 72, 9],
+	[32, 89, -6],
+	[68, 88, 7],
+	[88, 76, -11],
+];
+const shapes = ["blob", "burst", "tag", "circle", "pill"];
+---
+
+<div class:list={["stickers", { small }]}>
+	<p class='stickers-title' set:html={title.replace(/\n/g, "<br />")} />
+	{items.map(([text, color], i) => {
+		const [x, y, r] = spots[i % spots.length];
+		return (
+			<span
+				class:list={["sticker", shapes[i % shapes.length]]}
+				style={`--x: ${x}%; --y: ${y}%; --r: ${r}deg; --c: var(--sticker-${color}, ${color}); --i: ${i}`}
+			>
+				<span>{text}</span>
+			</span>
+		);
+	})}
+</div>
+
+<style>
+	.stickers {
+		position: relative;
+		flex: 1;
+		display: grid;
+		place-items: center;
+		margin: -3cqw -4cqw;
+	}
+
+	.stickers-title {
+		position: relative;
+		margin: 0;
+		max-width: 78%;
+		font-size: 9.4cqw;
+		font-weight: 700;
+		line-height: 0.92;
+		letter-spacing: -0.05em;
+		color: #fff;
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	.stickers.small .stickers-title {
+		font-size: 6.6cqw;
+	}
+
+	.sticker {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		min-width: 12cqw;
+		padding: 1.6cqw 2.4cqw;
+		background: var(--c);
+		color: #111;
+		font-size: 2.3cqw;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		text-align: center;
+		transform: translate(-50%, -50%) rotate(var(--r));
+		box-shadow: 0 0.4cqw 0 rgb(0 0 0 / 0.25);
+	}
+
+	.sticker > span {
+		max-width: 15cqw;
+		text-wrap: balance;
+	}
+
+	.blob {
+		border-radius: 46% 54% 42% 58% / 58% 44% 56% 42%;
+		padding: 2.2cqw 2.4cqw;
+	}
+
+	.tag {
+		border-radius: 1.2cqw;
+	}
+
+	.pill {
+		border-radius: 99px;
+	}
+
+	.circle {
+		width: 15cqw;
+		min-width: 0;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		padding: 1.6cqw;
+	}
+
+	.burst {
+		width: 17cqw;
+		min-width: 0;
+		aspect-ratio: 1;
+		padding: 3cqw;
+		box-shadow: none;
+		clip-path: polygon(
+			50% 0%, 59% 9%, 71% 4%, 75% 16%, 88% 15%, 86% 28%, 98% 34%, 91% 45%,
+			100% 55%, 89% 63%, 94% 76%, 81% 79%, 80% 92%, 67% 90%, 59% 100%, 50% 92%,
+			41% 100%, 33% 90%, 20% 92%, 19% 79%, 6% 76%, 11% 63%, 0% 55%, 9% 45%,
+			2% 34%, 14% 28%, 12% 15%, 25% 16%, 29% 4%, 41% 9%
+		);
+	}
+
+	:global(.slide.is-active) .sticker {
+		animation: pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+		animation-delay: calc(var(--i) * 70ms + 150ms);
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translate(-50%, -50%) scale(0.3) rotate(calc(var(--r) - 25deg));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.slide.is-active) .sticker {
+			animation: none;
+		}
+	}
+</style>

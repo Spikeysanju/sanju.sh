@@ -53,6 +53,8 @@ const talk = defineCollection({
 		/** card colours, same as the home posters */
 		bg: z.string().default("#111"),
 		fg: z.string().default("#fff"),
+		/** look of the deck. sticker is black with bold type and colourful stickers */
+		theme: z.enum(["default", "sticker"]).default("default"),
 	}),
 });
 
