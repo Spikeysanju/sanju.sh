@@ -1,0 +1,200 @@
+---
+// the hook. the same answer twice, first as a wall of chat text, then on the
+// next press as real ui you can tap
+---
+
+<div class='chat-vs-ui'>
+	<figure>
+		<div class='phone'>
+			<div class='screen'>
+				<div class='me'>Trains from Coimbatore to Chennai tomorrow morning?</div>
+				<div class='bot'>
+					Sure! Here are some options for tomorrow morning. The first one leaves at 6:15 AM and reaches at
+					1:40 PM, AC chair car is ₹1,180 and sleeper is ₹410 with 23 seats left. The second one leaves at
+					7:30 AM and reaches at 2:55 PM, it has AC chair car for ₹1,240 but only 4 seats are left. There's
+					also a 9:05 AM option that reaches at 4:30 PM which is slower but cheaper at ₹395 for sleeper.
+					Would you like me to book one of these? Let me know which one and which class you prefer!
+				</div>
+			</div>
+		</div>
+		<figcaption>What we ship today</figcaption>
+	</figure>
+
+	<figure data-step='1'>
+		<div class='phone'>
+			<div class='screen'>
+				<div class='me'>Trains from Coimbatore to Chennai tomorrow morning?</div>
+				<div class='card'>
+					<b>Tomorrow, CBE to MAS</b>
+					<label class='opt picked'>
+						<i></i><span><strong>6:15 AM</strong> 7h 25m</span><em>₹1,180</em>
+					</label>
+					<label class='opt'>
+						<i></i><span><strong>7:30 AM</strong> 4 seats left</span><em>₹1,240</em>
+					</label>
+					<label class='opt'>
+						<i></i><span><strong>9:05 AM</strong> 7h 25m</span><em>₹395</em>
+					</label>
+					<div class='seg'><span class='on'>AC chair</span><span>Sleeper</span></div>
+					<button type='button' tabindex='-1'>Book 6:15 AM</button>
+				</div>
+			</div>
+		</div>
+		<figcaption>What people actually wanted</figcaption>
+	</figure>
+</div>
+
+<style>
+	.chat-vs-ui {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 4cqw;
+		grid-template-rows: minmax(0, 1fr);
+		justify-items: center;
+	}
+
+	figure {
+		margin: 0;
+		min-height: 0;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		justify-items: center;
+		gap: 1.4cqw;
+		transition:
+			opacity 0.4s,
+			transform 0.4s;
+	}
+
+	figcaption {
+		font-size: 1.6cqw;
+		color: var(--color-text-muted);
+	}
+
+	.phone {
+		height: 100%;
+		aspect-ratio: 3 / 4;
+		padding: 0.6cqw;
+		border-radius: 2.6cqw;
+		background: var(--color-text);
+		box-shadow: 0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.35);
+	}
+
+	.screen {
+		height: 100%;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		gap: 1cqw;
+		padding: 1.6cqw 1.2cqw;
+		border-radius: 2.1cqw;
+		background: var(--color-bg);
+		font-size: 1.3cqw;
+		line-height: 1.45;
+	}
+
+	.me {
+		align-self: flex-end;
+		max-width: 80%;
+		padding: 0.7cqw 1cqw;
+		border-radius: 1.2cqw 1.2cqw 0.3cqw 1.2cqw;
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	.bot {
+		max-width: 92%;
+		padding: 0.8cqw 1cqw;
+		border-radius: 1.2cqw 1.2cqw 1.2cqw 0.3cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+		color: var(--color-text);
+	}
+
+	.card {
+		display: grid;
+		gap: 0.7cqw;
+		padding: 1.1cqw;
+		border-radius: 1.2cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+		color: var(--color-text);
+	}
+
+	.card b {
+		font-size: 1.5cqw;
+		font-weight: 600;
+	}
+
+	.opt {
+		display: flex;
+		align-items: center;
+		gap: 0.8cqw;
+		padding: 0.7cqw 0.8cqw;
+		border-radius: 0.8cqw;
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.opt i {
+		flex: none;
+		width: 1cqw;
+		height: 1cqw;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 0.15cqw var(--ds-gray-500);
+	}
+
+	.opt.picked {
+		box-shadow: inset 0 0 0 0.15cqw #3b82f6;
+	}
+
+	.opt.picked i {
+		box-shadow: inset 0 0 0 0.3cqw #3b82f6;
+	}
+
+	.opt span {
+		flex: 1;
+		color: var(--color-text-muted);
+	}
+
+	.opt strong {
+		display: block;
+		font-weight: 600;
+		color: var(--color-text);
+	}
+
+	.opt em {
+		font-style: normal;
+		font-weight: 600;
+	}
+
+	.seg {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		padding: 0.25cqw;
+		border-radius: 99px;
+		box-shadow: var(--ds-shadow-border);
+		text-align: center;
+	}
+
+	.seg span {
+		padding: 0.4cqw;
+		border-radius: 99px;
+		color: var(--color-text-muted);
+	}
+
+	.seg .on {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	button {
+		border: 0;
+		padding: 0.8cqw;
+		border-radius: 99px;
+		background: #3b82f6;
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+	}
+</style>

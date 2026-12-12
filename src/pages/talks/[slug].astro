@@ -543,6 +543,16 @@ const shortcuts = [
 		line-height: 1.6;
 	}
 
+	/* longer code, wrap it in <div class="dense"> */
+	.deck .slide .dense pre.astro-code {
+		padding: 1.8cqw 2.4cqw;
+	}
+
+	.deck .slide .dense pre.astro-code code {
+		font-size: 1.45cqw;
+		line-height: 1.5;
+	}
+
 	/* diagrams grow into whatever room the slide has left */
 	.deck .slide .ondine-diagram {
 		flex: 1;
@@ -660,6 +670,10 @@ const shortcuts = [
 		grid-template-columns: 1.1fr 1fr;
 		gap: 5cqw;
 		align-items: center;
+	}
+
+	.deck .slide .cols.code-left {
+		grid-template-columns: 1.3fr 1fr;
 	}
 
 	.deck .slide .cols > * {

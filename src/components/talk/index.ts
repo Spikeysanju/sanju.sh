@@ -5,3 +5,6 @@ export { default as CodeSteps } from "./code-steps.astro";
 export { default as Bars } from "./bars.astro";
 export { default as Qr } from "./qr.astro";
 export { default as DeployDemo } from "./deploy-demo.astro";
+export { default as ChatVsUi } from "./chat-vs-ui.astro";
+export { default as AgentDemo } from "./agent-demo.astro";
+export { default as PhoneVideo } from "./phone-video.astro";
