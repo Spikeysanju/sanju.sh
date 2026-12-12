@@ -1,0 +1,141 @@
+---
+/**
+ * a small hand drawn line illustration for the editorial card theme.
+ * it sits in the top left corner of the card, like a magazine cover.
+ * the wobble comes from an svg filter so every line looks inked by hand.
+ *
+ * <Doodle name="pencil" />
+ */
+type Name =
+	| "pencil"
+	| "bubbles"
+	| "phone"
+	| "menu"
+	| "pages"
+	| "hand"
+	| "spark"
+	| "lock"
+	| "wave";
+
+interface Props {
+	name: Name;
+	/** pick the card colour by hand, otherwise it follows the kind of slide */
+	card?: "white" | "pink" | "orange";
+}
+
+const { name, card } = Astro.props;
+const id = `ink-${name}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<svg class='doodle' data-card={card} viewBox='0 0 120 100' fill='none' aria-hidden='true'>
+	<defs>
+		<filter id={id} x='-5%' y='-5%' width='110%' height='110%'>
+			<feTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='2' seed='3' />
+			<feDisplacementMap in='SourceGraphic' scale='2.2' />
+		</filter>
+	</defs>
+	<g filter={`url(#${id})`} stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
+		{name === "pencil" && (
+			<>
+				{/* a card being drawn by a pencil */}
+				<rect x='8' y='30' width='58' height='50' rx='4' />
+				<path d='M16 42h22M16 50h34M16 58h28' />
+				<rect x='16' y='65' width='9' height='7' fill='currentColor' />
+				<rect x='29' y='65' width='9' height='7' />
+				<rect x='42' y='65' width='9' height='7' fill='currentColor' />
+				<path d='M70 74 104 22l9 6-34 52-11 5z' />
+				<path d='M79 80l-9-6M100 28l9 6M68 85c-8 4-14 6-24 9' />
+				<path d='M89 44l7 4M86 49l7 4' />
+			</>
+		)}
+		{name === "bubbles" && (
+			<>
+				{/* a long chat answer next to a tidy card */}
+				<path d='M8 14h60a5 5 0 0 1 5 5v34a5 5 0 0 1-5 5H30l-12 10v-10h-5a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z' />
+				<path d='M17 25h46M17 32h40M17 39h46M17 46h30' />
+				<path d='M62 52h46a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H98v9l-10-9H62a4 4 0 0 1-4-4V56a4 4 0 0 1 4-4z' fill='var(--card, #fff)' />
+				<rect x='66' y='60' width='12' height='10' fill='currentColor' />
+				<path d='M83 62h20M83 68h14M66 77h36' />
+			</>
+		)}
+		{name === "phone" && (
+			<>
+				{/* a phone full of little ui blocks, like windows on a building */}
+				<rect x='34' y='6' width='48' height='88' rx='7' />
+				<path d='M52 13h12' />
+				<rect x='42' y='22' width='9' height='9' />
+				<rect x='54' y='22' width='9' height='9' fill='currentColor' />
+				<rect x='66' y='22' width='9' height='9' fill='currentColor' />
+				<rect x='42' y='35' width='9' height='9' fill='currentColor' />
+				<rect x='54' y='35' width='9' height='9' fill='currentColor' />
+				<rect x='66' y='35' width='9' height='9' />
+				<rect x='42' y='52' width='33' height='18' rx='2' />
+				<path d='M47 58h14M47 64h20' />
+				<rect x='48' y='76' width='20' height='8' rx='4' />
+				<path d='M20 30l-8-4M18 44H8M20 58l-8 4M96 30l8-4M98 44h10M96 58l8 4' />
+			</>
+		)}
+		{name === "menu" && (
+			<>
+				{/* a restaurant menu with a fork, the catalog */}
+				<path d='M30 8h50l6 6v80H30z' />
+				<path d='M80 8v6h6' />
+				<path d='M42 22h32M48 29h20' />
+				<path d='M40 42h22M40 50h30M40 62h18M40 70h28M40 82h24' />
+				<circle cx='76' cy='43' r='1.5' fill='currentColor' />
+				<circle cx='76' cy='63' r='1.5' fill='currentColor' />
+				<circle cx='76' cy='83' r='1.5' fill='currentColor' />
+				<path d='M12 20v18c0 4 3 6 6 6s6-2 6-6V20M18 20v18M18 44v48' />
+				<path d='M100 20c8 4 8 24 0 30v42' />
+			</>
+		)}
+		{name === "pages" && (
+			<>
+				{/* two pages with the same json, written by different hands */}
+				<path d='M10 16h38l8 8v62H10z' />
+				<path d='M48 16v8h8' />
+				<path d='M20 34c-4 0-4 2-4 5s-2 4-4 4c2 0 4 1 4 4s0 5 4 5' />
+				<path d='M26 38h18M26 44h22M26 50h14' />
+				<path d='M64 16h38l8 8v62H64z' />
+				<path d='M102 16v8h8' />
+				<path d='M74 34c-4 0-4 2-4 5s-2 4-4 4c2 0 4 1 4 4s0 5 4 5' />
+				<path d='M80 38h18M80 44h22M80 50h14' />
+				<path d='M20 70c4-6 8 6 12 0s8 6 12 0' />
+				<rect x='74' y='64' width='10' height='10' fill='currentColor' />
+				<rect x='88' y='64' width='10' height='10' fill='currentColor' />
+			</>
+		)}
+		{name === "hand" && (
+			<>
+				{/* a raised hand, for questions to the room */}
+				<path d='M44 92V58c0-6-10-14-14-20s2-10 8-4l10 10V14c0-5 8-5 8 0v26M56 40V8c0-5 8-5 8 0v32M64 40V12c0-5 8-5 8 0v30M72 42V22c0-5 8-5 8 0v36c0 14-4 22-10 34' />
+				<path d='M90 14l8-6M94 26h10M90 38l8 4' />
+			</>
+		)}
+		{name === "spark" && (
+			<>
+				{/* a burst, for the line people should remember */}
+				<path d='M60 10c4 22 10 30 30 36-20 6-26 14-30 40-4-26-10-34-30-40 20-6 26-14 30-36z' />
+				<path d='M60 30c2 8 4 12 12 16-8 4-10 8-12 16-2-8-4-12-12-16 8-4 10-8 12-16z' fill='currentColor' />
+				<path d='M98 12c1 6 3 8 8 9-5 1-7 3-8 9-1-6-3-8-8-9 5-1 7-3 8-9zM20 66c1 5 2 7 7 8-5 1-6 3-7 8-1-5-2-7-7-8 5-1 6-3 7-8z' />
+			</>
+		)}
+		{name === "lock" && (
+			<>
+				{/* a padlock, the app decides */}
+				<path d='M40 44V30c0-12 8-20 20-20s20 8 20 20v14' />
+				<rect x='30' y='44' width='60' height='46' rx='5' />
+				<circle cx='60' cy='62' r='5' fill='currentColor' />
+				<path d='M60 67v10' />
+				<path d='M36 52h6M36 58h4' />
+			</>
+		)}
+		{name === "wave" && (
+			<>
+				{/* a waving hand for the end */}
+				<path d='M40 90c-8-8-14-20-14-30l-6-14c-2-5 4-8 7-4l9 14V20c0-5 8-5 8 0v26M44 44V12c0-5 8-5 8 0v32M52 44V16c0-5 8-5 8 0v30M60 46V26c0-5 8-5 8 0v32c0 14-6 26-14 32' />
+				<path d='M80 20c6 4 8 10 8 16M90 12c8 6 12 14 12 24' />
+			</>
+		)}
+	</g>
+</svg>
