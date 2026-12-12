@@ -1,0 +1,423 @@
+---
+title: "Let the agent draw"
+description: "A talk on A2UI for Jetpack Compose. Why chat answers should be real UI you can tap, and how agents send native Compose screens without ever writing code."
+event: "DevFest Coimbatore 2026"
+date: 2026-12-12
+poster: "Let the\nagent\ndraw"
+bg: "#121112"
+fg: "#fff"
+theme: sticker
+---
+
+import { AgentDemo, ChatVsUi, CodeSteps, DiagramBuild, Labels, Notes, PhoneVideo, Pills, Qr, Stickers, Steps } from "@components/talk";
+
+<Stickers title="Let the agent draw" items={[["DevFest Coimbatore", "pink"], ["A2UI", "orange"], ["Jetpack Compose", "teal"], ["Sanju", "yellow"], ["No more walls of text", "green"], ["Tap it", "lilac"], ["Real UI", "white"], ["2026", "lime"]]} />
+
+<Notes>
+
+Don't open with a joke. Walk to the middle, look at the room, and wait two seconds. Then go.
+
+</Notes>
+
+---
+
+By the end of this talk, you'll know how to let an AI agent show real native UI. Safely.
+
+<Notes>
+
+This is the promise. Say it slowly. Every slide after this one pays it off.
+
+</Notes>
+
+---
+
+<Stickers title="Who talked to a chatbot this week?" small items={[["Me", "yellow"], ["Every day", "pink"], ["Too much", "teal"], ["Hands up", "orange"]]} />
+
+<Notes>
+
+Hands go up. Then ask "keep it up if you had to scroll back to find something it said." Let them laugh a little. That scroll is the whole problem.
+
+</Notes>
+
+---
+
+## Same answer, two ways
+
+<ChatVsUi />
+
+<Notes>
+
+Read the left one out loud, fast, without breathing. They'll feel it. Then press next and stay quiet for a second.
+
+</Notes>
+
+---
+
+Chat is great for asking. It's terrible for answering.
+
+<Notes>
+
+Pause after "asking". Let "terrible" land.
+
+</Notes>
+
+---
+
+<Labels walk items={["Show, don't tell", "The catalog is the contract", "Same JSON, new author"]} />
+
+<Notes>
+
+Three ideas today. Press through them one by one. We come back to this list at every break, in the same words.
+
+</Notes>
+
+---
+
+Idea one
+
+# Show, don't tell
+
+---
+
+## What people want back
+
+<Pills steps items={[["A list to tap", "yellow"], ["A form to fill", "green"], ["A chart to glance at", "orange"], ["A yes button", "lilac"], "Not a paragraph", "Not \"reply with your name\"", "Not numbers in a sentence"]} />
+
+<Notes>
+
+Colored ones are what people want. Outlined ones are what we ship today. Every app with an assistant does at least two of the outlined ones.
+
+</Notes>
+
+---
+
+## It already works on Android
+
+<div class='cols'>
+
+<PhoneVideo src="/talks/agent-to-ui/agentic-flow.mp4" caption="Demo video from developer.android.com" />
+
+<Steps>
+
+- Real cards, not text
+- Real Compose and Material 3
+- Every tap goes back to the agent
+
+</Steps>
+
+</div>
+
+<Notes>
+
+Let the video play a few seconds before you talk. Point at the weather card. That's not an image and not a WebView. It's a real composable, built from JSON the agent sent a moment ago.
+
+</Notes>
+
+---
+
+Why not let the model just write the UI code?
+
+<Notes>
+
+First near miss. It sounds smart. Ask the room and let someone answer.
+
+</Notes>
+
+---
+
+## Because that's a trap
+
+<Steps>
+
+- Play Store apps can't download and run new code
+- One bad output can fake a login screen
+- It won't look like your app
+
+</Steps>
+
+<Notes>
+
+The second one is the scary one. So we need something flexible like a model and strict like a type system.
+
+</Notes>
+
+---
+
+<Labels active={1} items={["Show, don't tell", "The catalog is the contract", "Same JSON, new author"]} />
+
+<Notes>
+
+First cycle back. We've got the why. Now the how.
+
+</Notes>
+
+---
+
+Idea two
+
+# The catalog is the contract
+
+---
+
+<Stickers title="The agent orders. Your app cooks." small items={[["Agent is the customer", "pink"], ["App is the kitchen", "yellow"], ["Catalog is the menu", "teal"], ["Nothing off the menu", "orange"]]} />
+
+<Notes>
+
+Use your hands. The agent can only point at the menu. The menu is the catalog, a list of components you wrote. It can mix them any way it likes, but it can't invent a dish.
+
+</Notes>
+
+---
+
+## Meet A2UI
+
+<Pills big items={[["Open protocol", "yellow"], ["From Google", "teal"], ["JSON, never code", "orange"], "Compose", "Flutter", "SwiftUI", "React", "Angular", "Lit"]} />
+
+<Notes>
+
+The agent sends JSON. Your app renders it with its own components. A2UI 1.0 shipped just last week, and the Compose renderer is getting there.
+
+</Notes>
+
+---
+
+## Who does what
+
+<DiagramBuild groups={[["Agent", "LLM"], ["App", "Engine", "Catalog", "L_LLM_Engine_0", "L_Engine_Catalog_0"], ["Compose", "L_Catalog_Compose_0", "L_Compose_LLM_0"]]} flow>
+
+```mermaid
+flowchart LR
+  subgraph Agent
+    LLM[model]:::purple
+  end
+  subgraph App
+    direction TB
+    Engine[a2ui engine]:::amber
+    Catalog[your catalog]:::amber
+    Compose[compose ui]:::green
+  end
+  LLM -->|json| Engine
+  Engine --> Catalog
+  Catalog --> Compose
+  Compose -->|taps| LLM
+```
+
+</DiagramBuild>
+
+<Notes>
+
+Three presses. The agent only speaks JSON. Your app checks it against the catalog. Compose draws it, and taps flow back. Last press turns the traffic on.
+
+</Notes>
+
+---
+
+## What the agent sends
+
+<div class='dense'>
+
+<CodeSteps lines="1|2-8|9-10">
+
+```json
+{"createSurface": {"surfaceId": "trip", "catalogId": "basic"}}
+{"updateComponents": {"surfaceId": "trip", "components": [
+  {"id": "root", "component": "Column",
+   "children": ["title", "book"]},
+  {"id": "title", "component": "Text", "text": {"path": "/title"}},
+  {"id": "book", "component": "Button",
+   "action": {"name": "book"}}
+]}}
+{"updateDataModel": {"surfaceId": "trip",
+  "path": "/title", "value": "Pick a train"}}
+```
+
+</CodeSteps>
+
+</div>
+
+<Notes>
+
+Open a surface. Describe the pieces as a flat list. Push data in later without resending the UI. That's it.
+
+</Notes>
+
+---
+
+## Let's watch it happen
+
+<AgentDemo />
+
+<Notes>
+
+Press one, the UI streams in. Press two, the user taps the 7:30 train. Press three is the fun one. The agent tries to send a WebView to a sketchy page. It's not on the menu, so it's blocked, and the agent fixes itself with a real Button.
+
+</Notes>
+
+---
+
+## Your components, your rules
+
+<div class='dense'>
+
+<CodeSteps lines="1-3|4-6|7-10">
+
+```kotlin
+object TrainCard : A2uiComponent {
+    override val name = "TrainCard"
+    override val description = "One train the user can pick"
+    private val time = A2uiProperty.dynamicString("time")
+    private val fare = A2uiProperty.dynamicString("fare")
+    override val properties = listOf(time, fare)
+    @Composable
+    override fun A2uiComponentScope.Content(
+        props: A2uiComponentProperties, modifier: Modifier,
+    ) = MyTrainRow(props.bind(time), props.bind(fare), modifier)
+}
+```
+
+</CodeSteps>
+
+</div>
+
+<Notes>
+
+The name and description are what the agent reads. The properties are the rules it follows. The Content block is just your design system. The agent gets flexibility, you keep the brand.
+
+</Notes>
+
+---
+
+## On Android it's just AndroidX
+
+<Pills items={[["a2ui-engine", "orange"], ["compose-ui", "pink"], ["material3-a2ui", "yellow"], ["compose-ui-testing", "lime"]]} big />
+
+<Notes>
+
+The engine parses and checks. compose-ui gives you the catalog APIs. material3-a2ui is a ready made catalog. And you test it like any other screen.
+
+</Notes>
+
+---
+
+<Labels active={2} items={["Show, don't tell", "The catalog is the contract", "Same JSON, new author"]} />
+
+<Notes>
+
+Second cycle back. Now the question someone is already thinking.
+
+</Notes>
+
+---
+
+Idea three
+
+# Same JSON, new author
+
+---
+
+Wait, isn't this just server driven UI?
+
+<Notes>
+
+The big near miss. It looks the same. JSON in, native UI out. Airbnb has done this for years. So what's new?
+
+</Notes>
+
+---
+
+## Looks the same. Isn't.
+
+| | Server driven UI | Agent to UI |
+| --- | --- | --- |
+| Who writes the JSON | Your engineers | A model |
+| When | At deploy time | Every turn, live |
+| Can you trust it | You reviewed it | Only what the catalog allows |
+
+<Notes>
+
+The first row explains every other row. Once a model writes the JSON, nobody reviews it before it ships. So the catalog check becomes your code review.
+
+</Notes>
+
+---
+
+<Stickers title="Same JSON. New author." items={[["That's the whole talk", "yellow"], ["No human review", "pink"], ["Catalog checks it", "teal"], ["Live, every turn", "orange"]]} />
+
+<Notes>
+
+Say it, then stop for a beat. If they remember one line from the middle, it's this one.
+
+</Notes>
+
+---
+
+## The web gets it too
+
+<Steps>
+
+- json-render from Vercel Labs
+- A catalog written in Zod
+- Same idea, different stack
+
+</Steps>
+
+<Notes>
+
+Different team, different stack, same shape. A catalog, flat JSON, validation and streaming. When two companies land on the same shape, the shape is probably right.
+
+</Notes>
+
+---
+
+## Things that will bite you
+
+<Steps>
+
+- Keep the catalog small
+- Never put raw URLs or HTML in a component
+- Ask for a real tap before anything sensitive
+- Write descriptions like prompts, because they are
+
+</Steps>
+
+<Notes>
+
+UI impersonation is the real risk. A model that can show a button can show a fake one. Keep sensitive actions on your side.
+
+</Notes>
+
+---
+
+<Labels walk items={["Show, don't tell", "The catalog is the contract", "Same JSON, new author"]} />
+
+<Notes>
+
+Last cycle back. Same three, same words. Press through them slowly.
+
+</Notes>
+
+---
+
+<Stickers title="The agent picks. Your app draws." items={[["Go build", "yellow"], ["Something people", "pink"], ["can tap", "teal"], ["A2UI", "orange"], ["Compose", "lime"], ["Have fun", "lilac"]]} />
+
+<Notes>
+
+The slogan. Say it once, plainly, and let it sit.
+
+</Notes>
+
+---
+
+<div class='cols end'>
+
+<p class='site'>sanju.sh</p>
+
+<Qr url="https://sanju.sh" size="34cqw" />
+
+</div>
+
+<Notes>
+
+Leave this up for questions. No thank you slide. End with "go build something people can tap" and nod to the room.
+
+</Notes>

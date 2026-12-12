@@ -1,0 +1,709 @@
+---
+title: "Let the agent draw"
+description: "A talk on A2UI for Jetpack Compose. Why chat answers should be real UI, how agents send native Compose screens safely, and how it differs from server driven UI and Vercel's json-render."
+event: "DevFest Coimbatore 2026"
+date: 2026-12-12
+poster: "Let the\nagent\ndraw"
+bg: "#3b82f6"
+fg: "#fff"
+---
+
+import { AgentDemo, ChatVsUi, CodeSteps, DiagramBuild, Notes, PhoneVideo, Qr, Steps } from "@components/talk";
+
+# Let the agent draw
+
+Sanju Sivalingam
+
+<Notes>
+
+Don't open with a joke. Walk to the middle, look at the room, and wait two seconds. Then go.
+
+</Notes>
+
+---
+
+By the end of this talk you'll know how to let an AI agent show your users real native UI, without handing it the keys to your app.
+
+<Notes>
+
+This is the promise. Say it slowly. Every slide after this one pays it off, so make sure the back row heard it.
+
+</Notes>
+
+---
+
+Who here talked to an AI chatbot this week?
+
+<Notes>
+
+Hands go up. Almost all of them. Now the follow up. "Keep your hand up if you had to scroll back to find something it said." Wait. Let them laugh at themselves a little. That scroll is the whole problem, and they just admitted it.
+
+</Notes>
+
+---
+
+## Same answer, two ways
+
+<ChatVsUi />
+
+<Notes>
+
+Read the left one out loud, fast, without breathing. They'll feel it. Then press next and stay quiet for a second.
+
+Chat is great at the start. Once you live in it, finding stuff gets hard. Prices hide inside sentences. Choices hide inside paragraphs. All I wanted was a list I could tap.
+
+</Notes>
+
+---
+
+Chat is a great way to ask. It's a terrible way to answer.
+
+<Notes>
+
+Pause after "ask". Let "terrible" land. This is the line people will tweet if you give it room.
+
+</Notes>
+
+---
+
+## What this talk is and isn't
+
+<Steps>
+
+- It is agents sending real, native Compose UI
+- It is safe, because the app decides what can be drawn
+- It isn't the model writing Kotlin on the fly
+- It isn't a WebView pretending to be an app
+
+</Steps>
+
+<Notes>
+
+Build the fence early. If you don't, half the room spends the talk thinking "so the AI writes code on my phone?" No. It never does. That's the surprise, and we'll get to why.
+
+</Notes>
+
+---
+
+## Three ideas today
+
+<Steps>
+
+1. Show, don't tell
+2. The catalog is the contract
+3. Same JSON, different author
+
+</Steps>
+
+<Notes>
+
+This is the map. We'll come back to these three at every break and once more at the end, in exactly these words.
+
+</Notes>
+
+---
+
+Idea one
+
+# Show, don't tell
+
+---
+
+## What people want back
+
+<div class='cols'>
+
+<Steps>
+
+- A list they can tap
+- A form they can fill
+- A chart they can glance at
+- A button that says yes
+
+</Steps>
+
+<Steps>
+
+- Not a paragraph about a list
+- Not "please reply with your name"
+- Not numbers buried in a sentence
+- Not "let me know if you'd like me to"
+
+</Steps>
+
+</div>
+
+<Notes>
+
+Read the left column, then the right one. The right side should sound painfully familiar. Every app with an assistant in it does at least two of these today.
+
+</Notes>
+
+---
+
+## Here's what it looks like on Android
+
+<div class='cols'>
+
+<PhoneVideo src="/talks/agent-to-ui/agentic-flow.mp4" caption="Demo video from developer.android.com" />
+
+<Steps>
+
+- The agent replies with real cards
+- A weather widget, not a weather paragraph
+- Every tap goes back to the agent
+- It's all Compose and Material 3
+
+</Steps>
+
+</div>
+
+<Notes>
+
+Let the video play for a few seconds before you talk. Point at the weather card when it shows up. That card is not an image and not a WebView. It's a real composable, built from JSON the agent sent a moment ago. Click the video to pause it if you need to.
+
+</Notes>
+
+---
+
+Why not just let the model write the UI code?
+
+<Notes>
+
+This is the first near miss. It sounds smart. A model can write Compose, so why not ship that? Ask the room and let someone answer.
+
+</Notes>
+
+---
+
+## Because generated code is a trap
+
+<Steps>
+
+- You can't download and run new code in a Play Store app
+- One bad output can break or fake your whole screen
+- It won't look like your app
+- And you can't test what doesn't exist yet
+
+</Steps>
+
+<Notes>
+
+The second point is the scary one. A model that can write any UI can also write a fake login screen. So we need something that's flexible like a model, and strict like a type system.
+
+</Notes>
+
+---
+
+## Three ideas today
+
+1. Show, don't tell
+2. **The catalog is the contract**
+3. Same JSON, different author
+
+<Notes>
+
+First cycle back. We've got the why. Now the how.
+
+</Notes>
+
+---
+
+Idea two
+
+# The catalog is the contract
+
+---
+
+Think of a restaurant menu. The agent orders. Your kitchen cooks. Nothing off the menu, ever.
+
+<Notes>
+
+This is the symbol. Use your hands. The agent is a customer who can only point at the menu. Your app is the kitchen. The menu is the catalog, a list of components you wrote, with the props each one takes. The agent can mix them any way it likes, but it can't invent a dish.
+
+</Notes>
+
+---
+
+## Meet A2UI
+
+<Steps>
+
+- An open protocol from Google for agent to UI
+- The agent sends JSON, never code
+- Your app renders it with its own components
+- Renderers for Compose, Flutter, SwiftUI, React, Angular and Lit
+
+</Steps>
+
+<Notes>
+
+A2UI 1.0 shipped just last week. The Compose renderer is on 0.9.1 for now, with 1.0 coming soon. So you're seeing this pretty much the week it got real.
+
+</Notes>
+
+---
+
+## Who does what
+
+<DiagramBuild groups={[["Agent", "LLM"], ["App", "Engine", "Catalog", "L_LLM_Engine_0", "L_Engine_Catalog_0"], ["Compose", "L_Catalog_Compose_0", "L_Compose_LLM_0"]]} flow>
+
+```mermaid
+flowchart LR
+  subgraph Agent
+    LLM[model]:::purple
+  end
+  subgraph App
+    direction TB
+    Engine[a2ui engine]:::amber
+    Catalog[your catalog]:::amber
+    Compose[compose ui]:::green
+  end
+  LLM -->|json| Engine
+  Engine --> Catalog
+  Catalog --> Compose
+  Compose -->|taps| LLM
+```
+
+</DiagramBuild>
+
+<Notes>
+
+Build it in three presses. First the agent, which only ever speaks JSON. Then your app, where the engine parses and validates and the catalog decides what each piece becomes. Then Compose draws it, and taps flow back to the agent. Last press turns the traffic on.
+
+</Notes>
+
+---
+
+## How one turn flows
+
+```mermaid
+sequenceDiagram
+  participant U as user
+  participant A as your app
+  participant G as agent
+  U->>A: book me a train
+  A->>G: message + my catalog
+  G-->>A: createSurface
+  G-->>A: updateComponents
+  G-->>A: updateDataModel
+  U->>A: taps book
+  A->>G: action with context
+```
+
+<Notes>
+
+The app tells the agent which catalog it supports. The agent streams back a surface, then components, then data. When the user taps something, an action goes back up with context. That's the whole loop. Four message types down, one up.
+
+</Notes>
+
+---
+
+## The four messages
+
+<div class='dense'>
+
+<CodeSteps lines="1|2-8|9-10|11">
+
+```json
+{"createSurface": {"surfaceId": "trip", "catalogId": "basic"}}
+{"updateComponents": {"surfaceId": "trip", "components": [
+  {"id": "root", "component": "Column",
+   "children": ["title", "book"]},
+  {"id": "title", "component": "Text", "text": {"path": "/title"}},
+  {"id": "book", "component": "Button",
+   "action": {"name": "book"}}
+]}}
+{"updateDataModel": {"surfaceId": "trip",
+  "path": "/title", "value": "Pick a train"}}
+{"deleteSurface": {"surfaceId": "trip"}}
+```
+
+</CodeSteps>
+
+</div>
+
+<Notes>
+
+Open a surface. Describe the components as a flat list that points at ids. Push data into a model the components bind to. Close it when you're done.
+
+Notice the text binds to a path. The agent can change the data later without resending the whole UI. That matters a lot for streaming.
+
+</Notes>
+
+---
+
+## Let's watch it happen
+
+<AgentDemo />
+
+<Notes>
+
+Press one. The UI streams in piece by piece and the prices arrive last, through the data model.
+
+Press two. The user taps the 7:30 train. Green means it's going back to the agent.
+
+Press three. This is the fun one. The agent tries to send a WebView to some sketchy payment page. It's not on the menu, so validation blocks it before it ever reaches the screen. The error goes back to the agent, and the agent fixes itself with a real Button. Nobody wrote an if statement for that.
+
+</Notes>
+
+---
+
+## On Android it's just AndroidX
+
+<Steps>
+
+- `androidx.a2ui:a2ui-model` and `a2ui-engine` parse and validate
+- `androidx.a2ui.compose:compose-runtime` keeps state in Snapshots
+- `androidx.a2ui.compose:compose-ui` gives you the catalog APIs
+- `androidx.compose.material3:material3-a2ui` is a ready made Material 3 catalog
+- `compose-ui-testing` lets you test it like any other screen
+
+</Steps>
+
+<Notes>
+
+Because it's AndroidX, the usual compatibility rules apply once it hits 1.0. Same story you already know from Compose itself.
+
+</Notes>
+
+---
+
+## Wire it up in a ViewModel
+
+<div class='dense'>
+
+<CodeSteps lines="2|3-5|6|8|9-11|13-14">
+
+```kotlin
+class AgenticUiViewModel : ViewModel() {
+    private val parser = A2uiMessageParser()
+    private val processor = A2uiMessageProcessor(
+        catalogs = listOf(TrainCatalog)
+    )
+    val surfaces = processor.activeSurfaces
+    init {
+        viewModelScope.launch { processor.collectMessages() }
+        viewModelScope.launch {
+            processor.outboundEvents.collect(::sendToAgent)
+        }
+    }
+    fun onAgentMessage(json: String) =
+        processor.processInput(parser, json)
+}
+```
+
+</CodeSteps>
+
+</div>
+
+<Notes>
+
+A parser, a processor with your catalog, and a flow of surfaces. Outbound events are the taps going back to the agent. Whatever transport you use, you just hand each message to processInput. Trimmed down from the sample in the Android docs.
+
+</Notes>
+
+---
+
+## Then render it
+
+```kotlin
+@Composable
+fun AgenticUiScreen(vm: AgenticUiViewModel) {
+    val surfaces by vm.surfaces.collectAsStateWithLifecycle()
+    Column {
+        surfaces.forEach { surface ->
+            key(surface.id) { A2uiSurface(surfaceModel = surface) }
+        }
+    }
+}
+```
+
+<Notes>
+
+That's it. A2uiSurface takes care of loading states, errors and animated transitions if you want them. Short slide on purpose. Let them see how little code it is.
+
+</Notes>
+
+---
+
+## Your components, your rules
+
+<div class='dense'>
+
+<CodeSteps lines="1-3|4-6|7-10">
+
+```kotlin
+object TrainCard : A2uiComponent {
+    override val name = "TrainCard"
+    override val description = "One train the user can pick"
+    private val time = A2uiProperty.dynamicString("time")
+    private val fare = A2uiProperty.dynamicString("fare")
+    override val properties = listOf(time, fare)
+    @Composable
+    override fun A2uiComponentScope.Content(
+        props: A2uiComponentProperties, modifier: Modifier,
+    ) = MyTrainRow(props.bind(time), props.bind(fare), modifier)
+}
+```
+
+</CodeSteps>
+
+</div>
+
+<Notes>
+
+The name and description are what the agent reads. The properties are the schema it has to follow. The Content block is just your normal design system. So the agent gets the flexibility, and you keep the brand.
+
+</Notes>
+
+---
+
+## When the agent gets it wrong
+
+```mermaid
+flowchart TB
+  In[agent sends json]:::blue --> Check{in the catalog?}
+  Check -->|yes| Draw[render in compose]:::green
+  Check -->|no| Err[validation failed]:::red
+  Err -->|sent back| Fix[agent fixes it]:::purple
+  Fix --> In
+```
+
+<Notes>
+
+Models hallucinate. That's not a bug you fix, it's weather you plan for. So the engine checks every payload against the catalog. If it fails, the screen never sees it, and the agent gets a precise error with a JSON path. Next turn, it tries again. You just saw this happen in the demo.
+
+</Notes>
+
+---
+
+## Why Compose is a good fit
+
+<Steps>
+
+- Snapshot state means only the changed parts recompose
+- Components can render the moment their own data arrives
+- Bad payloads are caught before they touch your state
+- The error goes back to the agent so it can fix itself
+
+</Steps>
+
+<Notes>
+
+Streaming is the hard part of agent UI. Tokens arrive in bits. With Snapshot state, one updated price redraws one Text, not the whole screen. Compose was kind of built for this without knowing it.
+
+</Notes>
+
+---
+
+## Three ideas today
+
+1. Show, don't tell
+2. The catalog is the contract
+3. **Same JSON, different author**
+
+<Notes>
+
+Second cycle back. Now the question someone in the room is already thinking.
+
+</Notes>
+
+---
+
+Idea three
+
+# Same JSON, different author
+
+---
+
+Wait, isn't this just server driven UI?
+
+<Notes>
+
+This is the big near miss. It looks identical. JSON goes in, native UI comes out. Airbnb has done this for years. Lots of apps you use every day build their home screens this way. So what's new?
+
+</Notes>
+
+---
+
+## Two pipelines
+
+<DiagramBuild groups={[["SDUI", "Eng", "Review", "Server", "Users", "L_Eng_Review_0", "L_Review_Server_0", "L_Server_Users_0"], ["A2UI", "Ask", "Model", "Check", "Me", "L_Ask_Model_0", "L_Model_Check_0", "L_Check_Me_0", "L_Me_Model_0"]]}>
+
+```mermaid
+flowchart LR
+  subgraph SDUI[server driven ui]
+    direction LR
+    Eng[engineer]:::blue
+    Review[code review]:::blue
+    Server[config on server]:::amber
+    Users[every user]:::green
+    Eng --> Review
+    Review --> Server
+    Server --> Users
+  end
+  subgraph A2UI[agent to ui]
+    direction LR
+    Ask[user asks]:::green
+    Model[model writes json]:::purple
+    Check[catalog check]:::amber
+    Me[this one user]:::green
+    Ask --> Model
+    Model --> Check
+    Check --> Me
+    Me -->|taps| Model
+  end
+```
+
+</DiagramBuild>
+
+<Notes>
+
+Press once for SDUI. A person writes it, a person reviews it, and everyone gets the same screen. Press again for A2UI. No human in the loop at all. The model writes it for one person, right now, so the catalog check becomes your code review.
+
+</Notes>
+
+---
+
+## It looks the same, but it isn't
+
+| | Server driven UI | Agent to UI |
+| --- | --- | --- |
+| Who writes the JSON | Your engineers | A model |
+| When | At deploy time | Every turn, live |
+| Built for | Every user | This user, this question |
+| Can you trust it | Yes, you reviewed it | Only what the catalog allows |
+| Talks back | Rarely | Every tap goes to the agent |
+
+<Notes>
+
+Walk the rows slowly. The first row explains every other row. Once a model writes the JSON, you can't review it before it ships. So you need a strict catalog, validation and a way to report errors. That's exactly what A2UI adds on top of the old SDUI idea.
+
+</Notes>
+
+---
+
+Same JSON. Different author. That one change is the whole talk.
+
+<Notes>
+
+Say it, then stop talking for a beat. If they remember one sentence from the middle of this talk, it's this one.
+
+</Notes>
+
+---
+
+## The web has the same idea
+
+<div class='cols code-left dense'>
+
+```ts
+const catalog = defineCatalog(schema, {
+  components: {
+    TrainCard: {
+      props: z.object({
+        time: z.string(),
+        fare: z.number(),
+      }),
+      description: "One train to pick",
+    },
+  },
+});
+
+const prompt = catalog.prompt();
+```
+
+<Steps>
+
+- json-render from Vercel Labs
+- A catalog written in Zod
+- It writes the system prompt for you
+- Streams a flat spec into React, Vue, Svelte, React Native and more
+
+</Steps>
+
+</div>
+
+<Notes>
+
+Different team, different stack, same answer. A catalog, a flat JSON spec, validation and streaming. When two very different companies land on the same shape, that's usually a sign the shape is right.
+
+</Notes>
+
+---
+
+## A2UI and json-render side by side
+
+| | A2UI | json-render |
+| --- | --- | --- |
+| From | Google, open protocol | Vercel Labs, framework |
+| Best at | Native apps across platforms | Web and React Native |
+| Catalog | JSON Schema, versioned | Zod in TypeScript |
+| Talks back | Actions and errors to the agent | Actions and state in the app |
+
+<Notes>
+
+Not a fight. A2UI is a protocol any agent and any renderer can speak. json-render is a framework you drop into a TypeScript app. If you build Android, start with A2UI. If you build on the web, json-render is great today.
+
+</Notes>
+
+---
+
+## Things that will bite you
+
+<Steps>
+
+- Keep the catalog small, every component is surface area
+- Never put raw URLs or HTML in a component
+- Ask for a real tap before anything sensitive
+- Write the description like a prompt, because it is one
+- Test the screens with `compose-ui-testing`, not vibes
+
+</Steps>
+
+<Notes>
+
+UI impersonation is the real risk. A model that can show a button can show a fake one. A2UI 1.0 already requires a user tap for things like opening URLs. Keep sensitive actions on your side.
+
+</Notes>
+
+---
+
+## Three ideas today
+
+1. Show, don't tell
+2. The catalog is the contract
+3. Same JSON, different author
+
+<Notes>
+
+Last cycle back. Same three, same words. Read them slowly. This is what you want people repeating in the hallway after.
+
+</Notes>
+
+---
+
+The agent picks. Your app draws.
+
+<Notes>
+
+The slogan. Say it once, plainly, and let it sit there.
+
+</Notes>
+
+---
+
+<div class='cols end'>
+
+<p class='site'>sanju.sh</p>
+
+<Qr url="https://sanju.sh" size="34cqw" />
+
+</div>
+
+<Notes>
+
+These are the contributions. Leave this slide up for questions. No thank you slide. End with "go build something people can tap" and nod to the room.
+
+</Notes>

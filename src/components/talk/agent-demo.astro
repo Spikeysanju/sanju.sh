@@ -1,0 +1,387 @@
+---
+// a pretend a2ui session. the left side is the wire, the right side is the
+// phone. press 1 streams the ui in, press 2 is the user tapping, press 3 is
+// the agent asking for a component the catalog doesn't have
+---
+
+<div class='a2ui' data-a2ui data-steps='3'>
+	<div class='wire' data-wire>
+		<div class='legend'><span class='down'>agent to app</span><span class='up'>app to agent</span></div>
+	</div>
+	<div class='phone'>
+		<div class='screen'>
+			<div class='me'>Book me a train to Chennai tomorrow</div>
+			<div class='surface' data-ui='surface'>
+				<b data-ui='title'>Tomorrow, CBE to MAS</b>
+				<div class='opt' data-ui='o1'><i></i><span><strong>6:15 AM</strong> 23 seats</span><em data-fare>₹ ...</em></div>
+				<div class='opt' data-ui='o2'><i></i><span><strong>7:30 AM</strong> 4 seats</span><em data-fare>₹ ...</em></div>
+				<div class='opt' data-ui='o3'><i></i><span><strong>9:05 AM</strong> 41 seats</span><em data-fare>₹ ...</em></div>
+				<div class='btn' data-ui='book'>Book</div>
+				<div class='err' data-ui='err'>Blocked. WebView isn't in the catalog</div>
+				<div class='btn pay' data-ui='pay'>Pay ₹1,240 with UPI</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	type Dir = "down" | "up" | "bad";
+	type Ev = { at: number; log?: [Dir, string]; ui?: string };
+
+	const FARES = ["₹1,180", "₹1,240", "₹395"];
+
+	// one list per press
+	const STEPS: Ev[][] = [
+		[
+			{ at: 0, log: ["down", `{"createSurface": {"surfaceId": "trip",\n  "catalogId": "basic"}}`], ui: "surface" },
+			{
+				at: 900,
+				log: [
+					"down",
+					`{"updateComponents": {"surfaceId": "trip", "components": [\n  {"id": "root", "component": "Column",\n   "children": ["title", "o1", "o2", "o3", "book"]},\n  {"id": "title", "component": "Text",\n   "text": "Tomorrow, CBE to MAS"},`,
+				],
+				ui: "title",
+			},
+			{ at: 1700, log: ["down", `  {"id": "o1", "component": "ChoiceCard", ...},`], ui: "o1" },
+			{ at: 2100, log: ["down", `  {"id": "o2", "component": "ChoiceCard", ...},`], ui: "o2" },
+			{ at: 2500, log: ["down", `  {"id": "o3", "component": "ChoiceCard", ...},`], ui: "o3" },
+			{ at: 3000, log: ["down", `  {"id": "book", "component": "Button",\n   "action": {"name": "book"}}]}}`], ui: "book" },
+			{
+				at: 3900,
+				log: ["down", `{"updateDataModel": {"surfaceId": "trip",\n  "path": "/fares", "value": [1180, 1240, 395]}}`],
+				ui: "fares",
+			},
+		],
+		[
+			{ at: 0, ui: "pick" },
+			{ at: 700, ui: "press" },
+			{
+				at: 900,
+				log: [
+					"up",
+					`{"action": {"name": "book", "surfaceId": "trip",\n  "sourceComponentId": "book",\n  "context": {"train": "7:30 AM", "class": "AC chair"}}}`,
+				],
+			},
+		],
+		[
+			{
+				at: 0,
+				log: [
+					"down",
+					`{"updateComponents": {"surfaceId": "trip", "components": [\n  {"id": "pay", "component": "WebView",\n   "url": "https://totally-legit-pay.example"}]}}`,
+				],
+			},
+			{ at: 900, ui: "err" },
+			{
+				at: 1300,
+				log: [
+					"bad",
+					`{"error": {"code": "VALIDATION_FAILED", "surfaceId": "trip",\n  "path": "/components/0/component",\n  "message": "WebView is not in the catalog"}}`,
+				],
+			},
+			{
+				at: 3200,
+				log: [
+					"down",
+					`{"updateComponents": {"surfaceId": "trip", "components": [\n  {"id": "pay", "component": "Button",\n   "action": {"name": "payWithUpi"}}]}}`,
+				],
+				ui: "pay",
+			},
+		],
+	];
+
+	for (const demo of document.querySelectorAll<HTMLElement>("[data-a2ui]")) {
+		const slide = demo.closest(".slide");
+		const wire = demo.querySelector<HTMLElement>("[data-wire]");
+		const legend = wire?.firstElementChild;
+		const part = (name: string) => demo.querySelector<HTMLElement>(`[data-ui="${name}"]`);
+		let timers: number[] = [];
+
+		const apply = (ui?: string) => {
+			if (!ui) return;
+			if (ui === "fares") {
+				demo.querySelectorAll("[data-fare]").forEach((el, i) => {
+					el.textContent = FARES[i];
+					el.classList.add("on");
+				});
+			} else if (ui === "pick") part("o2")?.classList.add("picked");
+			else if (ui === "press") {
+				const book = part("book");
+				if (book) book.textContent = "Booking 7:30 AM";
+				book?.classList.add("pressed");
+			} else if (ui === "pay") {
+				part("err")?.classList.remove("on");
+				part("pay")?.classList.add("on");
+			} else part(ui)?.classList.add("on");
+		};
+
+		const log = (entry?: [Dir, string], animate = true) => {
+			if (!entry || !wire) return;
+			const pre = document.createElement("pre");
+			pre.className = animate ? `${entry[0]} new` : entry[0];
+			pre.textContent = entry[1];
+			wire.appendChild(pre);
+			wire.scrollTop = wire.scrollHeight;
+		};
+
+		const reset = () => {
+			for (const t of timers) clearTimeout(t);
+			timers = [];
+			wire?.replaceChildren(...(legend ? [legend] : []));
+			for (const el of demo.querySelectorAll("[data-ui]")) el.classList.remove("on", "picked", "pressed");
+			const book = part("book");
+			if (book) book.textContent = "Book";
+			demo.querySelectorAll("[data-fare]").forEach((el) => {
+				el.textContent = "₹ ...";
+				el.classList.remove("on");
+			});
+		};
+
+		const show = (step: number) => {
+			reset();
+			// earlier presses land instantly, the current one plays out
+			for (const evs of STEPS.slice(0, Math.max(0, step - 1))) {
+				for (const ev of evs) {
+					log(ev.log, false);
+					apply(ev.ui);
+				}
+			}
+			if (step < 1) return;
+			for (const ev of STEPS[step - 1]) {
+				timers.push(
+					window.setTimeout(() => {
+						log(ev.log);
+						apply(ev.ui);
+					}, ev.at),
+				);
+			}
+		};
+
+		show(0);
+		slide?.addEventListener("slide:enter", () => show(0));
+		slide?.addEventListener("slide:step", (e) => show((e as CustomEvent<{ step: number }>).detail.step));
+	}
+</script>
+
+<style>
+	.a2ui {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: 1.35fr 1fr;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 4cqw;
+	}
+
+	.wire {
+		height: 100%;
+		overflow: hidden auto;
+		scrollbar-width: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.9cqw;
+		padding: 1.8cqw 2cqw;
+		border-radius: 1cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.legend {
+		display: flex;
+		gap: 2cqw;
+		font-size: 1.2cqw;
+		color: var(--color-text-muted);
+	}
+
+	.legend span::before {
+		content: "";
+		display: inline-block;
+		width: 0.8cqw;
+		height: 0.8cqw;
+		margin-right: 0.6cqw;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	.legend .down::before,
+	.wire :global(pre.down) {
+		--c: #3b82f6;
+	}
+
+	.legend .up::before,
+	.wire :global(pre.up) {
+		--c: #22c55e;
+	}
+
+	.wire :global(pre.bad) {
+		--c: #ef4444;
+	}
+
+	.legend span::before {
+		background: var(--c);
+	}
+
+	.wire :global(pre) {
+		margin: 0;
+		padding: 0 0 0 1.2cqw;
+		border-left: 0.3cqw solid var(--c);
+		background: none;
+		box-shadow: none;
+		white-space: pre-wrap;
+		font: 1.25cqw/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: var(--color-text);
+	}
+
+	.wire :global(pre.new) {
+		animation: line-in 0.3s both;
+	}
+
+	.phone {
+		height: 100%;
+		aspect-ratio: 3 / 4;
+		justify-self: center;
+		padding: 0.6cqw;
+		border-radius: 2.6cqw;
+		background: var(--color-text);
+		box-shadow: 0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.35);
+	}
+
+	.screen {
+		height: 100%;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		gap: 1cqw;
+		padding: 1.6cqw 1.2cqw;
+		border-radius: 2.1cqw;
+		background: var(--color-bg);
+		font-size: 1.3cqw;
+		line-height: 1.45;
+		color: var(--color-text);
+	}
+
+	.me {
+		align-self: flex-end;
+		max-width: 80%;
+		padding: 0.7cqw 1cqw;
+		border-radius: 1.2cqw 1.2cqw 0.3cqw 1.2cqw;
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	.surface {
+		display: grid;
+		gap: 0.7cqw;
+		padding: 1.1cqw;
+		border-radius: 1.2cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	[data-ui] {
+		transition:
+			opacity 0.35s,
+			transform 0.35s,
+			box-shadow 0.3s,
+			background 0.3s;
+	}
+
+	[data-ui]:not(:global(.on)) {
+		opacity: 0;
+		transform: translateY(0.6cqw);
+	}
+
+	.surface:not(:global(.on)) {
+		opacity: 0;
+	}
+
+	.surface b {
+		font-size: 1.5cqw;
+		font-weight: 600;
+	}
+
+	.opt {
+		display: flex;
+		align-items: center;
+		gap: 0.8cqw;
+		padding: 0.7cqw 0.8cqw;
+		border-radius: 0.8cqw;
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.opt i {
+		flex: none;
+		width: 1.2cqw;
+		height: 1.2cqw;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 0.15cqw var(--ds-gray-500);
+		transition: box-shadow 0.3s;
+	}
+
+	.opt:global(.picked) {
+		box-shadow: inset 0 0 0 0.15cqw #3b82f6;
+	}
+
+	.opt:global(.picked) i {
+		box-shadow: inset 0 0 0 0.3cqw #3b82f6;
+	}
+
+	.opt span {
+		flex: 1;
+		color: var(--color-text-muted);
+	}
+
+	.opt strong {
+		display: block;
+		font-weight: 600;
+		color: var(--color-text);
+	}
+
+	.opt em {
+		font-style: normal;
+		font-weight: 600;
+		color: var(--color-text-muted);
+	}
+
+	.opt em:global(.on) {
+		color: var(--color-text);
+		animation: line-in 0.3s both;
+	}
+
+	.btn {
+		padding: 0.8cqw;
+		border-radius: 99px;
+		background: #3b82f6;
+		color: #fff;
+		font-weight: 600;
+		text-align: center;
+	}
+
+	.btn:global(.pressed) {
+		background: #1d4ed8;
+	}
+
+	.btn.pay {
+		background: #22c55e;
+	}
+
+	.err {
+		padding: 0.7cqw 0.9cqw;
+		border-radius: 0.8cqw;
+		background: rgb(239 68 68 / 0.12);
+		color: #ef4444;
+		font-weight: 600;
+	}
+
+	.err:not(:global(.on)),
+	.pay:not(:global(.on)) {
+		display: none;
+	}
+
+	@keyframes line-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.4cqw);
+		}
+	}
+</style>

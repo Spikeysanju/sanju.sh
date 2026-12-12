@@ -4,14 +4,16 @@ import { renderSVG } from "uqr";
 interface Props {
 	url: string;
 	label?: string;
+	/** width of the code, any css length */
+	size?: string;
 }
 
-const { url, label } = Astro.props;
+const { url, label, size } = Astro.props;
 const svg = renderSVG(url, { border: 1 });
 ---
 
 <figure class='qr'>
-	<div class='qr-code' set:html={svg} />
+	<div class='qr-code' style={size ? `width: ${size}` : undefined} set:html={svg} />
 	{label && <figcaption>{label}</figcaption>}
 </figure>
 

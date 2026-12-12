@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { BaseHead } from "@components/seo";
 import { AUTHOR_NAME } from "@data/index";
+import "@styles/talk-sticker.css";
 
 const { slug } = Astro.params;
 const talk = (await getCollection("talk")).find((t) => t.id === slug);
@@ -16,6 +17,13 @@ const breadcrumbs = [
 	{ name: "talks", url: "/talks" },
 	{ name: talk.data.title, url: `/talks/${talk.id}` },
 ];
+
+// the sticker look is always dark, whatever the device says
+const forceDark = `(() => {
+	const dark = () => document.documentElement.classList.add("dark");
+	dark();
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(dark));
+})();`;
 
 const shortcuts = [
 	["→  Space", "Next"],
@@ -35,9 +43,12 @@ const shortcuts = [
 <html lang='en'>
 	<head>
 		<BaseHead title={talk.data.title} description={talk.data.description} breadcrumbs={breadcrumbs} />
+		{talk.data.theme === 'sticker' && (
+			<script is:inline set:html={forceDark} />
+		)}
 	</head>
 
-	<body class='deck'>
+	<body class='deck' data-theme={talk.data.theme}>
 		<main class='stage' aria-roledescription='slides' aria-label={talk.data.title}>
 			<Content />
 			<footer class='stage-meta' aria-hidden='true'>
@@ -543,6 +554,16 @@ const shortcuts = [
 		line-height: 1.6;
 	}
 
+	/* longer code, wrap it in <div class="dense"> */
+	.deck .slide .dense pre.astro-code {
+		padding: 1.8cqw 2.4cqw;
+	}
+
+	.deck .slide .dense pre.astro-code code {
+		font-size: 1.45cqw;
+		line-height: 1.5;
+	}
+
 	/* diagrams grow into whatever room the slide has left */
 	.deck .slide .ondine-diagram {
 		flex: 1;
@@ -660,6 +681,16 @@ const shortcuts = [
 		grid-template-columns: 1.1fr 1fr;
 		gap: 5cqw;
 		align-items: center;
+	}
+
+	.deck .slide .cols.end .site {
+		font-size: 9cqw;
+		letter-spacing: -0.045em;
+		color: var(--color-text);
+	}
+
+	.deck .slide .cols.code-left {
+		grid-template-columns: 1.3fr 1fr;
 	}
 
 	.deck .slide .cols > * {
