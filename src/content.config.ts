@@ -53,6 +53,8 @@ const talk = defineCollection({
 		/** card colours, same as the home posters */
 		bg: z.string().default("#111"),
 		fg: z.string().default("#fff"),
+		/** how the slides look. "cards" is the editorial card style on cream paper */
+		theme: z.enum(["plain", "cards"]).default("plain"),
 	}),
 });
 

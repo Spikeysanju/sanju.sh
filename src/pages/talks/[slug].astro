@@ -17,6 +17,17 @@ const breadcrumbs = [
 	{ name: talk.data.title, url: `/talks/${talk.id}` },
 ];
 
+// the editorial card theme prints the talk date on the cover card, like "12 / DEC '26"
+const cards = talk.data.theme === "cards";
+const date = talk.data.date;
+const day = String(date.getUTCDate());
+const month = `${date
+	.toLocaleString("en", { month: "short", timeZone: "UTC" })
+	.toUpperCase()} ’${String(date.getUTCFullYear()).slice(2)}`;
+const cardVars = cards
+	? `--card-day: "${day}"; --card-month: "${month}"`
+	: undefined;
+
 const shortcuts = [
 	["→  Space", "Next"],
 	["←  ⇧ Space", "Previous"],
@@ -37,11 +48,11 @@ const shortcuts = [
 		<BaseHead title={talk.data.title} description={talk.data.description} breadcrumbs={breadcrumbs} />
 	</head>
 
-	<body class='deck'>
-		<main class='stage' aria-roledescription='slides' aria-label={talk.data.title}>
+	<body class:list={['deck', { 'theme-cards': cards }]}>
+		<main class='stage' aria-roledescription='slides' aria-label={talk.data.title} style={cardVars}>
 			<Content />
 			<footer class='stage-meta' aria-hidden='true'>
-				<span>{AUTHOR_NAME}</span>
+				<span>{cards ? `By ${AUTHOR_NAME}` : AUTHOR_NAME}</span>
 				<span data-count></span>
 			</footer>
 			<div class='progress' aria-hidden='true'><i data-progress></i></div>
@@ -107,6 +118,7 @@ const shortcuts = [
 	const timer = $("[data-timer]");
 	const fullButton = $<HTMLButtonElement>("[data-full]");
 	const last = slides.length - 1;
+	$(".stage")?.style.setProperty("--card-total", `"of ${slides.length}"`);
 	let index = -1;
 	let step = 0;
 	let typed = "";
@@ -530,9 +542,13 @@ const shortcuts = [
 	}
 
 	/* code */
+	/* the pre gets the same size as its code, or its own taller line box
+	   stretches every line of code apart */
 	.deck .slide pre.astro-code {
 		margin: 0;
 		padding: 2.4cqw 2.8cqw;
+		font-size: 1.9cqw;
+		line-height: 1.6;
 		border-radius: 1cqw;
 		white-space: pre;
 		overflow: hidden;
@@ -546,6 +562,8 @@ const shortcuts = [
 	/* longer code, wrap it in <div class="dense"> */
 	.deck .slide .dense pre.astro-code {
 		padding: 1.8cqw 2.4cqw;
+		font-size: 1.45cqw;
+		line-height: 1.5;
 	}
 
 	.deck .slide .dense pre.astro-code code {
@@ -1019,6 +1037,276 @@ const shortcuts = [
 
 		.deck :is(.stage-meta, .progress, .controls, .help, .blackout) {
 			display: none;
+		}
+	}
+</style>
+
+<!--
+	editorial cards. turn on with `theme: cards` in a talk's frontmatter.
+	every slide is a rounded card on cream paper, like a magazine stack.
+	cards are white, title and section cards are burnt orange, and one line
+	statements are soft pink. a <Doodle card="pink|orange|white"> picks
+	the colour by hand. the big number top right is the slide, and on the
+	cover it's the date of the talk
+-->
+<style is:global>
+	.deck.theme-cards {
+		--paper: #f3ece3;
+		--ink: #1d1b18;
+		--card-white: #fffdf9;
+		--card-pink: #e9c1cd;
+		--card-orange: #e47b4f;
+		--card: var(--card-white);
+
+		/* always the light palette, the paper is the point */
+		color-scheme: light;
+		--ds-background-100: #fffdf9;
+		--ds-background-200: #f8f3ec;
+		--ds-gray-100: #f1ebe3;
+		--ds-gray-200: #e9e2d8;
+		--ds-gray-300: #e3dbd0;
+		--ds-gray-400: #ddd4c8;
+		--ds-gray-500: #cfc5b8;
+		--ds-gray-600: #a59b8f;
+		--ds-gray-700: #8c8378;
+		--ds-gray-800: #7a7268;
+		--ds-gray-900: #5f5850;
+		--ds-gray-1000: var(--ink);
+		--ds-shadow-border:
+			0 0 0 1px rgb(60 40 20 / 0.07),
+			0 1px 2px -1px rgb(60 40 20 / 0.06);
+		--color-bg: var(--paper);
+		--color-text: var(--ink);
+		--color-text-secondary: color-mix(in srgb, var(--ink) 78%, transparent);
+		--color-text-muted: color-mix(in srgb, var(--ink) 55%, transparent);
+		--color-accent-writing: var(--card-orange);
+		background: var(--paper);
+		color: var(--ink);
+	}
+
+	html.dark .deck.theme-cards pre.astro-code span {
+		color: var(--shiki-light);
+	}
+
+	.theme-cards .stage {
+		counter-reset: card;
+	}
+
+	.theme-cards .slide {
+		counter-increment: card;
+		inset: 1.6cqw 2cqw;
+		padding: 5cqw 7.4cqw 6cqw;
+		border-radius: 1.8cqw;
+		background: var(--card);
+		color: var(--color-text-secondary);
+		box-shadow:
+			0 0.1cqw 0.3cqw rgb(70 45 20 / 0.06),
+			0 1.6cqw 3.6cqw -1cqw rgb(70 45 20 / 0.16);
+		transform: translateY(2.4cqw) rotate(0.7deg) scale(0.985);
+	}
+
+	.theme-cards .slide.is-past {
+		transform: translateY(-1.2cqw) rotate(-0.5deg) scale(0.985);
+	}
+
+	/* colour by kind of slide */
+	.theme-cards .slide:has(> h1) {
+		--card: var(--card-orange);
+	}
+
+	.theme-cards .slide:not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type) {
+		--card: var(--card-pink);
+	}
+
+	.theme-cards .slide:has(> .doodle[data-card="white"]) {
+		--card: var(--card-white);
+	}
+
+	.theme-cards .slide:has(> .doodle[data-card="pink"]) {
+		--card: var(--card-pink);
+	}
+
+	.theme-cards .slide:has(> .doodle[data-card="orange"]) {
+		--card: var(--card-orange);
+	}
+
+	/* the big number and the small label in the top right corner */
+	.theme-cards .slide::before,
+	.theme-cards .slide::after {
+		position: absolute;
+		right: 4.4cqw;
+		color: var(--ink);
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+
+	.theme-cards .slide::before {
+		content: counter(card);
+		top: 2.8cqw;
+		font-size: 5.6cqw;
+		line-height: 1;
+		letter-spacing: -0.05em;
+	}
+
+	.theme-cards .slide::after {
+		content: var(--card-total, "");
+		top: 8.8cqw;
+		font-size: 1.05cqw;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+	}
+
+	.theme-cards .slide:first-of-type::before {
+		content: var(--card-day, counter(card));
+	}
+
+	.theme-cards .slide:first-of-type::after {
+		content: var(--card-month, "");
+	}
+
+	.theme-cards .slide.is-thumb::before,
+	.theme-cards .slide.is-thumb::after {
+		display: none;
+	}
+
+	/* type, a big medium grotesk with tight tracking */
+	.theme-cards .slide :is(h1, h2, h3) {
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.theme-cards .slide h1 {
+		font-size: 8cqw;
+		line-height: 0.98;
+		letter-spacing: -0.05em;
+		max-width: 80%;
+	}
+
+	.theme-cards .slide h2 {
+		font-size: 4.2cqw;
+		letter-spacing: -0.045em;
+		line-height: 1.02;
+		max-width: 76%;
+	}
+
+	.theme-cards .slide:not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type) {
+		justify-content: flex-end;
+	}
+
+	.theme-cards .slide:not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type) > p,
+	.theme-cards .slide > blockquote:first-child {
+		font-size: 5.4cqw;
+		line-height: 1.04;
+		letter-spacing: -0.045em;
+		color: var(--ink);
+		max-width: 80%;
+	}
+
+	/* small uppercase labels. "Idea one" above a section, the byline under the title */
+	.theme-cards .slide:has(> h1) > p:first-child,
+	.theme-cards .slide:has(> h1) > h1 + p {
+		font-size: 1.15cqw;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--ink);
+	}
+
+	.theme-cards .slide:has(> h1) > h1 + p {
+		margin-top: 1.4cqw;
+	}
+
+	.theme-cards .slide ul > li::before {
+		width: 0.6cqw;
+		height: 0.6cqw;
+		background: var(--ink);
+		opacity: 0.55;
+	}
+
+	.theme-cards .slide ol > li::before {
+		color: var(--ink);
+		opacity: 0.55;
+	}
+
+	.theme-cards .slide strong {
+		color: var(--ink);
+	}
+
+	/* the hand drawn illustration in the top left corner */
+	.theme-cards .slide > .doodle {
+		position: absolute;
+		top: 3.6cqw;
+		left: 6.2cqw;
+		width: 15cqw;
+		height: auto;
+		color: var(--ink);
+	}
+
+	.deck:not(.theme-cards) .doodle {
+		display: none;
+	}
+
+	/* byline on every card, bottom left */
+	.theme-cards .stage-meta {
+		left: 9.4cqw;
+		right: 9.4cqw;
+		bottom: 3.8cqw;
+		font-size: 1.05cqw;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--ink);
+		transition: opacity 0.3s;
+	}
+
+	.theme-cards .stage-meta > :last-child,
+	.theme-cards .stage:has(> .slide:first-of-type.is-active) .stage-meta {
+		opacity: 0;
+	}
+
+	.theme-cards .progress {
+		left: 2cqw;
+		right: 2cqw;
+		bottom: 0.5cqw;
+	}
+
+	.theme-cards .slide table {
+		font-size: 2.2cqw;
+	}
+
+	.theme-cards .slide :is(th, td) {
+		padding: 0.8cqw 1cqw 0.8cqw 0;
+	}
+
+	/* title, section and statement cards keep more air at the top for the doodle */
+	.theme-cards .slide:is(:has(> h1), :not(:has(> :is(h1, h2))):has(> p:first-child:only-of-type)) {
+		padding-bottom: 7.4cqw;
+	}
+
+	.theme-cards .progress i {
+		border-radius: 99px;
+		background: var(--ink);
+	}
+
+	.theme-cards .overview,
+	.theme-cards .thumb .mini {
+		background: var(--paper);
+	}
+
+	.theme-cards .thumb .mini {
+		box-shadow: none;
+	}
+
+	.theme-cards .help-card,
+	.theme-cards .notes-panel {
+		background: var(--card-white);
+	}
+
+	@media print {
+		.theme-cards .slide {
+			inset: auto;
+			margin: 0;
+			border-radius: 0;
+			box-shadow: none;
 		}
 	}
 </style>
