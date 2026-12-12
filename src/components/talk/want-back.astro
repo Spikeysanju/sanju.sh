@@ -1,0 +1,538 @@
+---
+// what people want back from an assistant. one point at a time, big on the
+// left, with a tiny looping demo of it on the right. a hand taps the list,
+// fills the form, glances at the chart and says yes. press next for the
+// next point
+const points = [
+	{ want: "A list they can tap", not: "Not a paragraph about a list" },
+	{ want: "A form they can fill", not: "Not “please reply with your name”" },
+	{
+		want: "A chart they can glance at",
+		not: "Not numbers buried in a sentence",
+	},
+	{
+		want: "A button that says yes",
+		not: "Not “let me know if you’d like me to”",
+	},
+];
+---
+
+<div class='want' data-at='0' data-steps={points.length - 1}>
+	<div class='words'>
+		<p class='label'>What people want back</p>
+		<div class='stack'>
+			{
+				points.map((p, i) => (
+					<div class='point' data-i={i}>
+						<p class='big'>{p.want}</p>
+						<p class='not'>{p.not}</p>
+					</div>
+				))
+			}
+		</div>
+		<div class='dots' aria-hidden='true'>{points.map((_, i) => <i data-i={i} />)}</div>
+	</div>
+
+	<div class='panel' aria-hidden='true'>
+		<div class='scene list' data-i='0'>
+			<div class='row'><b>6:15 AM</b><span>₹1,180</span></div>
+			<div class='row pick'><b>7:30 AM</b><span>₹1,240</span></div>
+			<div class='row'><b>9:05 AM</b><span>₹395</span></div>
+		</div>
+
+		<div class='scene form' data-i='1'>
+			<small>Your name</small>
+			<div class='field'><span class='typed'>Sanju</span><i class='caret'></i></div>
+			<small>Seat</small>
+			<div class='field quiet'>Window</div>
+			<div class='go'>Continue</div>
+		</div>
+
+		<div class='scene chart' data-i='2'>
+			<div class='bars'>
+				<i style='--h: 52%'></i>
+				<i style='--h: 78%'></i>
+				<i style='--h: 40%'></i>
+				<i class='hi' style='--h: 92%'></i>
+				<i style='--h: 64%'></i>
+			</div>
+			<div class='axis'><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+		</div>
+
+		<div class='scene yes' data-i='3'>
+			<p>Book the 7:30 AM train?</p>
+			<div class='choices'>
+				<span class='no'>Not now</span>
+				<span class='ok'><em>Yes, book it</em><em>Booked ✓</em></span>
+			</div>
+		</div>
+
+		<svg class='hand' viewBox='0 0 40 48' fill='none'>
+			<path
+				d='M14 44c-4-4-8-10-9-15l-3-7c-1-3 3-5 5-2l5 7V5c0-3 5-3 5 0v16-4c0-3 5-3 5 0v5-3c0-3 5-3 5 0v4-2c0-3 5-3 5 0v11c0 8-3 13-6 18'
+				fill='#fff'
+				stroke='currentColor'
+				stroke-width='2'
+				stroke-linecap='round'
+				stroke-linejoin='round'></path>
+		</svg>
+	</div>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".want")) {
+		const slide = root.closest(".slide");
+		const show = (step: number) => {
+			root.dataset.at = String(step);
+		};
+		slide?.addEventListener("slide:step", (e) => show((e as CustomEvent<{ step: number }>).detail.step));
+	}
+</script>
+
+<style>
+	.want {
+		--loop: 3.2s;
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 5cqw;
+		align-items: center;
+	}
+
+	/* left, one point at a time */
+	.words {
+		display: grid;
+		gap: 2.4cqw;
+	}
+
+	.label {
+		margin: 0;
+		font-size: 1.15cqw;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--color-text);
+	}
+
+	.stack {
+		display: grid;
+	}
+
+	.point {
+		grid-area: 1 / 1;
+		opacity: 0;
+		transform: translateY(1cqw);
+		transition:
+			opacity 0.35s,
+			transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.big {
+		margin: 0;
+		font-size: 5.4cqw;
+		line-height: 1.02;
+		letter-spacing: -0.045em;
+		color: var(--color-text);
+		text-wrap: balance;
+	}
+
+	.not {
+		margin: 1.8cqw 0 0;
+		font-size: 2cqw;
+		color: var(--color-text-muted);
+		text-decoration: line-through;
+		text-decoration-thickness: 0.08cqw;
+	}
+
+	.dots {
+		display: flex;
+		gap: 0.7cqw;
+	}
+
+	.dots i {
+		width: 0.7cqw;
+		height: 0.7cqw;
+		border-radius: 50%;
+		background: var(--color-text);
+		opacity: 0.18;
+		transition: opacity 0.3s;
+	}
+
+	/* right, the little demo */
+	.panel {
+		position: relative;
+		height: 30cqw;
+		border-radius: 1.8cqw;
+		background: var(--ds-background-200);
+		box-shadow: var(--ds-shadow-border);
+		overflow: hidden;
+		color: var(--color-text);
+		font-size: 1.7cqw;
+	}
+
+	.scene {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1cqw;
+		padding: 0 5cqw;
+		opacity: 0;
+		transition: opacity 0.35s;
+	}
+
+	.want[data-at='0'] :is(.point, .scene, .dots i)[data-i='0'],
+	.want[data-at='1'] :is(.point, .scene, .dots i)[data-i='1'],
+	.want[data-at='2'] :is(.point, .scene, .dots i)[data-i='2'],
+	.want[data-at='3'] :is(.point, .scene, .dots i)[data-i='3'] {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* list, the second row gets tapped */
+	.row {
+		display: flex;
+		justify-content: space-between;
+		padding: 1.3cqw 1.6cqw;
+		border-radius: 1cqw;
+		background: var(--ds-background-100);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.row b {
+		font-weight: 500;
+	}
+
+	.row span {
+		color: var(--color-text-muted);
+	}
+
+	.row.pick {
+		animation: pick var(--loop) infinite;
+	}
+
+	@keyframes pick {
+		0%,
+		38% {
+			background: var(--ds-background-100);
+			color: var(--color-text);
+			transform: none;
+		}
+		42% {
+			transform: scale(0.97);
+		}
+		46%,
+		88% {
+			background: var(--color-text);
+			color: var(--ds-background-100);
+			transform: none;
+		}
+		100% {
+			background: var(--ds-background-100);
+		}
+	}
+
+	.row.pick span {
+		color: inherit;
+		opacity: 0.7;
+	}
+
+	/* form, a name types itself, then the hand taps continue */
+	.form small {
+		font-size: 1.1cqw;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.field {
+		display: flex;
+		align-items: center;
+		padding: 1.1cqw 1.4cqw;
+		margin-bottom: 0.6cqw;
+		border-radius: 1cqw;
+		background: var(--ds-background-100);
+		box-shadow: var(--ds-shadow-border);
+	}
+
+	.field.quiet {
+		color: var(--color-text-muted);
+	}
+
+	.typed {
+		display: inline-block;
+		overflow: hidden;
+		white-space: nowrap;
+		width: 0;
+		animation: type var(--loop) steps(5, end) infinite;
+	}
+
+	@keyframes type {
+		0%,
+		8% {
+			width: 0;
+		}
+		40%,
+		100% {
+			width: 5ch;
+		}
+	}
+
+	.caret {
+		width: 0.15cqw;
+		height: 1.1em;
+		margin-left: 0.1cqw;
+		background: currentColor;
+		animation: blink 0.8s steps(1) infinite;
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.go {
+		align-self: flex-start;
+		padding: 1cqw 2cqw;
+		border-radius: 99px;
+		background: var(--color-text);
+		color: var(--ds-background-100);
+		animation: press var(--loop) infinite;
+	}
+
+	@keyframes press {
+		0%,
+		64% {
+			transform: none;
+		}
+		68% {
+			transform: scale(0.94);
+		}
+		72%,
+		100% {
+			transform: none;
+		}
+	}
+
+	/* chart, bars grow and the tallest one lights up */
+	.bars {
+		display: flex;
+		align-items: flex-end;
+		gap: 1.4cqw;
+		height: 16cqw;
+	}
+
+	.bars i {
+		flex: 1;
+		height: var(--h);
+		border-radius: 0.6cqw 0.6cqw 0.2cqw 0.2cqw;
+		background: var(--color-text);
+		opacity: 0.2;
+		transform-origin: bottom;
+		animation: grow var(--loop) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+	}
+
+	.bars i:nth-child(2) {
+		animation-delay: 0.08s;
+	}
+	.bars i:nth-child(3) {
+		animation-delay: 0.16s;
+	}
+	.bars i:nth-child(4) {
+		animation-delay: 0.24s;
+	}
+	.bars i:nth-child(5) {
+		animation-delay: 0.32s;
+	}
+
+	.bars i.hi {
+		background: var(--color-accent-writing);
+		opacity: 1;
+	}
+
+	@keyframes grow {
+		0% {
+			transform: scaleY(0);
+		}
+		30%,
+		90% {
+			transform: scaleY(1);
+		}
+		100% {
+			transform: scaleY(1);
+		}
+	}
+
+	.axis {
+		display: flex;
+		gap: 1.4cqw;
+		font-size: 1.1cqw;
+		color: var(--color-text-muted);
+	}
+
+	.axis span {
+		flex: 1;
+		text-align: center;
+	}
+
+	/* yes, the hand taps the button and it turns into booked */
+	.yes p {
+		margin: 0 0 1cqw;
+		font-size: 2.2cqw;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+
+	.choices {
+		display: flex;
+		gap: 1cqw;
+	}
+
+	.choices span {
+		padding: 1cqw 2cqw;
+		border-radius: 99px;
+	}
+
+	.no {
+		background: var(--ds-background-100);
+		box-shadow: var(--ds-shadow-border);
+		color: var(--color-text-muted);
+	}
+
+	.ok {
+		display: grid;
+		background: var(--color-text);
+		color: var(--ds-background-100);
+		animation: press var(--loop) infinite;
+	}
+
+	.ok em {
+		grid-area: 1 / 1;
+		font-style: normal;
+		animation: swap-a var(--loop) infinite;
+	}
+
+	.ok em + em {
+		animation-name: swap-b;
+	}
+
+	@keyframes swap-a {
+		0%,
+		68% {
+			opacity: 1;
+		}
+		70%,
+		96% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes swap-b {
+		0%,
+		68% {
+			opacity: 0;
+		}
+		70%,
+		96% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
+	/* the hand. it rests in the corner, moves to the target, taps, goes back.
+	   where it taps changes per scene */
+	.hand {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 4.4cqw;
+		transform-origin: 1.5cqw 0.5cqw;
+		color: var(--color-text);
+		filter: drop-shadow(0 0.4cqw 0.6cqw rgb(60 40 20 / 0.18));
+		animation: tap-list var(--loop) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+		transition: opacity 0.3s;
+	}
+
+	.want[data-at='1'] .hand {
+		animation-name: tap-form;
+	}
+
+	.want[data-at='2'] .hand {
+		opacity: 0;
+	}
+
+	.want[data-at='3'] .hand {
+		animation-name: tap-yes;
+	}
+
+	/* fingertip is at the top of the svg, a bit left of centre */
+	@keyframes tap-list {
+		0%,
+		10% {
+			transform: translate(32cqw, 25cqw);
+		}
+		36% {
+			transform: translate(22.5cqw, 14.5cqw);
+		}
+		42% {
+			transform: translate(22.5cqw, 14.5cqw) scale(0.88);
+		}
+		48%,
+		80% {
+			transform: translate(22.5cqw, 14.5cqw);
+		}
+		100% {
+			transform: translate(32cqw, 25cqw);
+		}
+	}
+
+	@keyframes tap-form {
+		0%,
+		40% {
+			transform: translate(32cqw, 25cqw);
+		}
+		62% {
+			transform: translate(9cqw, 23.2cqw);
+		}
+		68% {
+			transform: translate(9cqw, 23.2cqw) scale(0.88);
+		}
+		74%,
+		86% {
+			transform: translate(9cqw, 23.2cqw);
+		}
+		100% {
+			transform: translate(32cqw, 25cqw);
+		}
+	}
+
+	@keyframes tap-yes {
+		0%,
+		30% {
+			transform: translate(32cqw, 25cqw);
+		}
+		62% {
+			transform: translate(21.3cqw, 16.7cqw);
+		}
+		68% {
+			transform: translate(21.3cqw, 16.7cqw) scale(0.88);
+		}
+		74%,
+		86% {
+			transform: translate(21.3cqw, 16.7cqw);
+		}
+		100% {
+			transform: translate(32cqw, 25cqw);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.want * {
+			animation: none !important;
+		}
+	}
+</style>

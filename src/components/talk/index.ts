@@ -9,3 +9,4 @@ export { default as ChatVsUi } from "./chat-vs-ui.astro";
 export { default as AgentDemo } from "./agent-demo.astro";
 export { default as PhoneVideo } from "./phone-video.astro";
 export { default as Doodle } from "./doodle.astro";
+export { default as WantBack } from "./want-back.astro";
