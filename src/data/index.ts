@@ -2,7 +2,7 @@ export const SITE_TITLE = "Sanju Sivalingam";
 export const SITE_DESCRIPTION =
 	"Sanju Sivalingam is a designer, engineer and founder of ThisUX. Writing on product, design, AI and building software that works.";
 export const SITE_URL = "https://sanju.sh";
-export const SITE_IMAGE = "/images/ogimage.png";
+export const SITE_IMAGE = "/images/og.jpg";
 export const TWITTER_HANDLE = "@spikeysanju";
 export const AUTHOR_NAME = "Sanju Sivalingam";
 export const AUTHOR_JOB_TITLE = "Designer, engineer and founder";

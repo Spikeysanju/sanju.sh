@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { SITE_IMAGE } from "@data/index";
 import { renderOgImage } from "@utils/og";
 import type { APIRoute } from "astro";
 
@@ -8,7 +9,7 @@ const COLLECTION_MAP = {
 } as const;
 
 export const GET: APIRoute = async ({ params, request }) => {
-	const fallback = new URL("/images/ogimage.png", request.url).toString();
+	const fallback = new URL(SITE_IMAGE, request.url).toString();
 
 	try {
 		const path = params.path || "";

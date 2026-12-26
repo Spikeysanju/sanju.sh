@@ -1,7 +1,13 @@
 ---
 import "src/styles/global.css";
 import { env } from "cloudflare:workers";
-import { AUTHOR_NAME, SITE_TITLE, SITE_URL, TWITTER_HANDLE } from "@data/index";
+import {
+	AUTHOR_NAME,
+	SITE_IMAGE,
+	SITE_TITLE,
+	SITE_URL,
+	TWITTER_HANDLE,
+} from "@data/index";
 import {
 	type BreadcrumbItem,
 	absoluteAssetUrl,
@@ -30,7 +36,7 @@ interface Props {
 const {
 	title,
 	description,
-	image = "/images/ogimage.png",
+	image = SITE_IMAGE,
 	type = "website",
 	publishedTime,
 	modifiedTime,
