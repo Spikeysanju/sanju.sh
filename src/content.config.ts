@@ -18,6 +18,8 @@ const writing = defineCollection({
 	loader: glob({ base: "./src/content/writing", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: z.string(),
+		/** title for search results, when the headline doesn't name the thing people search for */
+		seoTitle: z.string().optional(),
 		description: z.string(),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
