@@ -1,7 +1,9 @@
 ---
 title: "I cleaned up my TV"
-description: "My Mi TV came with tracking, ads, and a laggy home screen. I removed 29 apps over Wi-Fi in about ten minutes. No root needed."
+seoTitle: "How I removed Mi TV bloatware with ADB"
+description: "I removed 29 apps from my Mi TV over Wi-Fi. No root needed. Here are the ADB commands and what the Xiaomi packages do, from PatchWall to the updater."
 pubDate: 'Oct 18 2026'
+updatedDate: 'Dec 27 2026'
 readingTime: 2
 ---
 
@@ -48,13 +50,22 @@ flowchart TD
   Core --> C1[mediatek hdmi/tuner & play services]:::green
 ```
 
-The safe pile had the usual suspects
+## What the Xiaomi packages do
 
-- `com.miui.tv.analytics` and `com.xiaomi.statistic`, Xiaomi's tracking
-- `fusion.android.tv.demo`, the store demo mode
-- `com.mitv.tvhome.michannel`, the sponsored content row
-- `com.mitv.tvhome.atv`, PatchWall, the laggy Xiaomi home screen
-- `com.xiaomi.mitv.updateservice`, the thing pushing Xiaomi updates
+The names tell you almost nothing, so here are the main ones from my safe pile.
+
+- `com.miui.tv.analytics` is Xiaomi's usage tracking.
+- `com.xiaomi.statistic` is more of the same.
+- `fusion.android.tv.demo` is the demo mode for TVs on a shop floor.
+- `com.mitv.tvhome.michannel` is the sponsored row on the home screen.
+- `com.mitv.tvhome.atv` is PatchWall, the laggy Xiaomi home screen.
+- `com.xiaomi.mitv.updateservice` pushes Xiaomi's updates.
+
+Two of these need a bit of care.
+
+If PatchWall is your main home screen, set up another one before you turn it off. Otherwise the home button can have nowhere to go.
+
+The updater is a trade. Turn it off and Xiaomi's firmware updates stop. Leave it on and it can bring PatchWall back. It also depends on your TV, because [one person with a Mi TV](https://github.com/AlPeFe/xiaomi-tv-debloat) had wake and reboot problems after disabling it. If yours starts acting up, turn that one back on first.
 
 ## Disable first, then uninstall
 
