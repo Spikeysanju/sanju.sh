@@ -19,6 +19,8 @@ import {
 
 interface Props {
 	title: string;
+	/** replaces the title in search results only, shared links keep the title */
+	seoTitle?: string;
 	description: string;
 	image?: string;
 	type?: "website" | "article";
@@ -35,6 +37,7 @@ interface Props {
 
 const {
 	title,
+	seoTitle,
 	description,
 	image = SITE_IMAGE,
 	type = "website",
@@ -51,6 +54,7 @@ const pathname = normalizePath(Astro.url.pathname);
 const canonicalURL = absoluteUrl(pathname);
 const isHome = pathname === "/";
 const fullTitle = isHome ? title : `${title} | ${AUTHOR_NAME}`;
+const searchTitle = seoTitle ? `${seoTitle} | ${AUTHOR_NAME}` : fullTitle;
 const resolvedImage = absoluteAssetUrl(image, Astro.url);
 const markdownAlternateUrl = noindex
 	? null
@@ -188,8 +192,8 @@ const structuredData =
 {!noindex && <link rel='canonical' href={canonicalURL} />}
 
 <!-- Primary Meta Tags -->
-<title>{fullTitle}</title>
-<meta name='title' content={fullTitle} />
+<title>{searchTitle}</title>
+<meta name='title' content={searchTitle} />
 <meta name='description' content={description} />
 <meta name='author' content={author} />
 
