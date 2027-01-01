@@ -125,7 +125,8 @@ export const socialLinks = [
 	},
 ];
 
-/** home grid: each card is a coloured paper poster linking out */
+/** home grid: each card is a coloured paper poster linking out.
+ *  words are typed across the paper, and name picks the drawing in utils/poster-words */
 export const works = [
 	{
 		name: "ThisUX",
@@ -134,6 +135,7 @@ export const works = [
 		url: "https://thisux.com",
 		bg: "#111",
 		fg: "#fff",
+		words: "sketch prototype ship type grid colour motion code review polish",
 	},
 	{
 		name: "Dukoi",
@@ -142,6 +144,8 @@ export const works = [
 		url: "https://dukoi.com",
 		bg: "#ff5a1f",
 		fg: "#fff",
+		words:
+			"dukoi pair dukoi deploy live in six seconds logs stop rollback node 24 no root",
 	},
 	{
 		name: "DroidClaw",
@@ -150,6 +154,7 @@ export const works = [
 		url: "https://droidclaw.ai",
 		bg: "#1a9e55",
 		fg: "#fff",
+		words: "open app tap scroll type back swipe read screen tap send done",
 	},
 	{
 		name: "DunSocial",
@@ -158,6 +163,8 @@ export const works = [
 		url: "https://dunsocial.com",
 		bg: "#2b59ff",
 		fg: "#fff",
+		words:
+			"draft a post find the hook schedule it reply repost learn your voice",
 	},
 	{
 		name: "SvelteDnD",
@@ -166,6 +173,7 @@ export const works = [
 		url: "https://github.com/thisuxhq/sveltednd",
 		bg: "#e8e2d4",
 		fg: "#111",
+		words: "use:draggable use:droppable container item dragging drop",
 	},
 	{
 		name: "SticAI",
@@ -174,6 +182,7 @@ export const works = [
 		url: "https://sticai.com",
 		bg: "#ffcc00",
 		fg: "#111",
+		words: "summarise rewrite translate caption resize name it explain fix",
 	},
 	{
 		name: "unitedby.ai",
@@ -182,6 +191,7 @@ export const works = [
 		url: "https://unitedby.ai",
 		bg: "#6b4dff",
 		fg: "#fff",
+		words: "hello who is building what show your work learn ship it together",
 	},
 	{
 		name: "Fli",
@@ -190,6 +200,8 @@ export const works = [
 		url: "https://github.com/thisuxhq/fli.so",
 		bg: "#00a99d",
 		fg: "#fff",
+		words:
+			"https://a-very-long-link.com/that/nobody/wants/to/read?ref=this to fli.so/x",
 	},
 	{
 		name: "Sanju",
@@ -198,6 +210,7 @@ export const works = [
 		url: "https://github.com/Spikeysanju/sanju.sh",
 		bg: "#d7263d",
 		fg: "#fff",
+		words: "git clone sanju.sh bun dev <Poster /> works.map fork it star it",
 	},
 ];
 

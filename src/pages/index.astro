@@ -10,3 +10,9 @@ import SiteLayout from "@layouts/site-layout.astro";
 		{works.map((work, i) => <Poster {...work} seed={i + 1} />)}
 	</div>
 </SiteLayout>
+
+<script>
+	import { startPosterWords } from "@utils/poster-words";
+
+	startPosterWords();
+</script>
