@@ -13,9 +13,11 @@ interface Props {
 	landscape?: boolean;
 	/** shown on the right under the card instead of the visit arrow */
 	meta?: string;
+	/** typed across the paper, the project's drawing shows up in the louder ones */
+	words?: string;
 }
 
-const { name, poster, outcome, url, bg, fg, seed, landscape, meta } =
+const { name, poster, outcome, url, bg, fg, seed, landscape, meta, words } =
 	Astro.props;
 const external = /^https?:/.test(url);
 
@@ -115,7 +117,9 @@ const paper = {
 
 <a class='group block' href={url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
 	<div class:list={['paper', { landscape }]} data-paper={treatment} style={paper}>
+		{words && <canvas data-words={words} data-scene={name} aria-hidden='true'></canvas>}
 		<i class='relief' aria-hidden='true'></i>
+		{words && <i class='sheen' aria-hidden='true'></i>}
 		{treatment === 'dogear' && <i class='ear' aria-hidden='true'></i>}
 		<h2>{poster}</h2>
 		<p>{outcome}</p>
@@ -205,6 +209,31 @@ const paper = {
 		mix-blend-mode: overlay;
 		opacity: 0.55;
 		pointer-events: none;
+	}
+
+	/* the words sit under the grain and folds so they look printed on the paper */
+	.paper > canvas {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	/* soft light that follows the cursor */
+	.paper > .sheen {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: radial-gradient(70% 55% at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07) 45%, transparent 75%);
+		opacity: 0;
+		transition: opacity 0.5s;
+		pointer-events: none;
+	}
+
+	.paper:global(.lit) > .sheen {
+		opacity: 1;
 	}
 
 	/* folded top right corner */
